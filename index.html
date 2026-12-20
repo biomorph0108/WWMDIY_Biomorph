@@ -100,6 +100,24 @@
     .col-locked-header {
       background: linear-gradient(180deg, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0.04) 100%);
     }
+    .matrix-cell-needed {
+      border-style: dashed !important;
+      border-color: rgba(251, 191, 36, 0.72) !important;
+      background-color: rgba(251, 191, 36, 0.08) !important;
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.12) inset;
+    }
+    .matrix-cell-needed:hover:not(:disabled) {
+      background-color: rgba(251, 191, 36, 0.15) !important;
+      border-color: rgba(251, 191, 36, 0.95) !important;
+    }
+    .target-input::-webkit-outer-spin-button,
+    .target-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .target-input {
+      -moz-appearance: textfield;
+    }
     .toast-enter {
       animation: toastIn 180ms ease-out forwards;
     }
@@ -123,8 +141,8 @@
 </head>
 <body class="antialiased selection:bg-gold/30 selection:text-gold">
 
-  <!-- Header with Language Toggle & Quick Presets -->
-  <header class="sticky top-0 z-30 border-b border-line bg-obsidian/90 backdrop-blur-md">
+  <!-- Top Header: ONLY Language Toggle & Presets Modal -->
+  <header class="sticky top-0 z-30 border-b border-line bg-obsidian/92 backdrop-blur-md">
     <div class="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
       <div class="flex items-center gap-2.5">
         <div class="flex h-7 w-7 items-center justify-center rounded border border-gold/50 bg-gold/10 text-gold">
@@ -139,49 +157,85 @@
         <span class="hidden rounded border border-line bg-card px-1.5 py-0.5 text-[10px] text-muted sm:inline" data-i18n="localBadge">로컬 저장</span>
       </div>
 
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <div class="flex items-center gap-2">
         <!-- Language Toggle -->
         <div class="flex items-center rounded border border-line bg-panel p-0.5 text-xs">
           <button id="langKoBtn" type="button" class="rounded px-2 py-1 font-medium transition">한국어</button>
           <button id="langZhBtn" type="button" class="rounded px-2 py-1 font-medium transition">繁體中文</button>
         </div>
 
-        <!-- Quick Build Presets -->
-        <button id="btnPresetMaxPhys" type="button" class="flex items-center gap-1 rounded border border-gold/45 bg-gold/12 px-2.5 py-1.5 text-xs font-semibold text-gold transition hover:bg-gold/25">
-          <span data-i18n="btnPresetMax">최대외공 프리셋</span>
+        <!-- Full Local Backup Save/Load (.json file) -->
+        <button id="btnBackupExport" type="button" class="flex items-center gap-1.5 rounded border border-line bg-card px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-gold/50 hover:text-gold">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="btnBackupExport">파일 저장</span>
         </button>
-        <button id="btnPresetMinPhys" type="button" class="flex items-center gap-1 rounded border border-sky-400/40 bg-sky-400/10 px-2.5 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-400/20">
-          <span data-i18n="btnPresetMin">최소외공 프리셋</span>
-        </button>
+        <label class="flex cursor-pointer items-center gap-1.5 rounded border border-line bg-card px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-gold/50 hover:text-gold">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span data-i18n="btnBackupImport">파일 불러오기</span>
+          <input id="backupImportInput" type="file" accept="application/json,.json" class="hidden" />
+        </label>
 
-        <span class="mx-0.5 hidden h-4 w-px bg-line sm:inline-block"></span>
-
+        <!-- Global Presets Modal Button -->
         <button id="btnPresets" type="button" class="flex items-center gap-1.5 rounded border border-line bg-card px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-gold/50 hover:text-gold">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
           <span data-i18n="btnPresets">프리셋</span>
         </button>
+      </div>
+    </div>
 
+    <!-- Page Tabs Bar (4 permanent tabs + '+' to add more) -->
+    <div class="border-t border-lineSoft bg-[#0e121a]">
+      <div class="mx-auto flex max-w-[1520px] items-center gap-1 overflow-x-auto px-4 pt-1.5 sm:px-6">
+        <div id="pageTabsList" class="flex items-center gap-1"></div>
+        <button
+          id="btnAddPage"
+          type="button"
+          title="페이지 추가"
+          class="mb-1 flex h-7 w-7 shrink-0 items-center justify-center rounded border border-dashed border-line bg-card/60 text-sm font-semibold text-muted transition hover:border-gold/60 hover:bg-gold/10 hover:text-gold"
+        >+</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace (Scoped to Active Page) -->
+  <main class="mx-auto max-w-[1520px] overflow-x-auto p-3 sm:p-5">
+
+    <!-- Per-Page Action Bar (Moved under the page tab!) -->
+    <div class="mb-3.5 flex min-w-[980px] items-center justify-between gap-3 rounded-lg border border-line bg-panel/90 px-4 py-2.5 shadow">
+      <div class="flex items-center gap-2">
+        <span id="activePageTitle" class="cursor-pointer text-sm font-bold text-slate-100 transition hover:text-gold" title="클릭해서 이름 변경 / 點擊修改名稱">페이지 1</span>
+        <button id="btnRenamePage" type="button" class="flex items-center gap-1 rounded border border-line bg-card px-2 py-0.5 text-[11px] text-muted transition hover:border-gold/50 hover:text-gold">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span data-i18n="renameBtn">이름 변경</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnPresetMaxPhys" type="button" class="rounded border border-gold/45 bg-gold/12 px-2.5 py-1.5 text-xs font-semibold text-gold transition hover:bg-gold/25">
+          <span data-i18n="btnPresetMax">최대외공 프리셋</span>
+        </button>
+        <button id="btnPresetMinPhys" type="button" class="rounded border border-sky-400/40 bg-sky-400/10 px-2.5 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-400/20">
+          <span data-i18n="btnPresetMin">최소외공 프리셋</span>
+        </button>
+        <span class="mx-0.5 h-4 w-px bg-line"></span>
         <button id="btnReset" type="button" class="flex items-center gap-1.5 rounded border border-line bg-card px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-rose-400/50 hover:text-rose-300">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
           <span data-i18n="btnReset">초기화</span>
         </button>
       </div>
     </div>
-  </header>
 
-  <!-- Main 2-Column Layout: Always Left Summary List + Right Matrix Table -->
-  <main class="mx-auto max-w-[1520px] overflow-x-auto p-3 sm:p-5">
+    <!-- 2-Column Layout: Always Left Summary List + Right Matrix Table -->
     <div class="grid min-w-[980px] grid-cols-[240px_minmax(0,1fr)] gap-4">
 
       <!-- Left: Aggregated Selected Affixes (Counts Only) -->
       <aside>
-        <div class="sticky top-[68px] rounded-lg border border-line bg-panel p-4 shadow-lg">
+        <div class="sticky top-[112px] rounded-lg border border-line bg-panel p-4 shadow-lg">
           <div class="flex items-center justify-between border-b border-lineSoft pb-3">
             <h2 class="text-sm font-semibold text-slate-100" data-i18n="selectedHeading">선택된 장비 옵션</h2>
             <span id="totalSelectedBadge" class="font-mono text-sm font-bold text-gold tabular-nums">0 개</span>
           </div>
 
-          <!-- Progress Bar out of 40 total slots (8 * 5) -->
           <div class="mt-3">
             <div class="mb-1 flex items-center justify-between text-[11px] text-muted">
               <span data-i18n="totalProgressLabel">전체 진행도</span>
@@ -192,8 +246,7 @@
             </div>
           </div>
 
-          <!-- Aggregated Count List -->
-          <div id="selectedAffixList" class="mt-4 max-h-[58vh] space-y-1.5 overflow-y-auto pr-0.5 text-sm"></div>
+          <div id="selectedAffixList" class="mt-4 max-h-[54vh] space-y-1.5 overflow-y-auto pr-0.5 text-sm"></div>
 
           <div class="mt-4 flex items-center justify-between border-t border-lineSoft pt-3">
             <span id="graduatedCountText" class="text-[10px] text-muted">졸업 완료: 0 / 8</span>
@@ -229,6 +282,22 @@
     </div>
   </main>
 
+  <!-- Modal: Rename Page -->
+  <div id="renameModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-sm rounded-lg border border-line bg-panel p-4 shadow-2xl">
+      <div class="mb-3 flex items-center justify-between border-b border-lineSoft pb-2.5">
+        <h3 class="text-sm font-bold text-gold" data-i18n="renameModalTitle">페이지 이름 변경</h3>
+        <button id="closeRenameModal" type="button" class="rounded p-1 text-muted hover:bg-card hover:text-slate-100">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="flex gap-2">
+        <input id="renamePageInput" type="text" maxlength="24" class="flex-1 rounded border border-line bg-card px-2.5 py-1.5 text-xs text-slate-100 outline-none focus:border-gold/60" />
+        <button id="btnConfirmRename" type="button" class="rounded bg-gold px-3 py-1.5 text-xs font-semibold text-obsidian hover:bg-[#ecc773]" data-i18n="saveBtn">저장</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Local Presets (Save / Load / JSON Export & Import) -->
   <div id="presetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="flex max-h-[85vh] w-full max-w-md flex-col rounded-lg border border-line bg-panel p-4 shadow-2xl">
@@ -263,8 +332,10 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'yysls_simple_affix_state_v4';
+      const STORAGE_KEY = 'yysls_multipage_affix_state_v5';
+      const LEGACY_STATE_KEY = 'yysls_simple_affix_state_v4';
       const PRESETS_KEY = 'yysls_simple_affix_presets_v4';
+      const FIXED_PAGE_COUNT = 4;
 
       const I18N = {
         ko: {
@@ -274,8 +345,17 @@
           btnPresetMin: '최소외공 프리셋',
           presetMaxName: '최대외공 프리셋',
           presetMinName: '최소외공 프리셋',
+          btnBackupExport: '파일 저장',
+          btnBackupImport: '파일 불러오기',
           btnPresets: '프리셋',
+          toastBackupSaved: '전체 백업 파일(.json)이 저장되었습니다.',
+          toastBackupLoaded: '전체 백업 파일을 불러왔습니다.',
           btnReset: '초기화',
+          renameBtn: '이름 변경',
+          renameModalTitle: '페이지 이름 변경',
+          addPageTitle: '새 페이지 추가',
+          deletePageTitle: '페이지 삭제',
+          defaultPageName: (n) => `페이지 ${n}`,
           selectedHeading: '선택된 장비 옵션',
           totalProgressLabel: '전체 진행도',
           copyList: '목록 복사',
@@ -286,10 +366,15 @@
           matrixHint: '좌클릭 +1 · 우클릭 -1',
           lockColHeader: '잠금 상태',
           affixColHeader: '옵션',
+          targetColLabel: '목표',
+          targetTitle: '클릭해 입력 · 마우스 휠로 증감',
+          targetShort: (n) => `-${n}`,
+          targetMet: '달성',
+          tabDblClickTitle: '더블클릭해 이름 변경',
           unitCount: '개',
           gradBtn: '졸업',
           gradDoneBtn: '🔒 졸업됨',
-          selectAllBtn: '전선택',
+          selectAllBtn: '전체선택',
           selectNoneBtn: '해제',
           gradCount: (n) => `졸업 완료: ${n} / 8`,
           gradTitleUnlock: '클릭해 잠금 해제',
@@ -308,6 +393,9 @@
           exportJson: 'JSON 복사',
           importJson: 'JSON 불러오기',
           toastCopied: '클립보드에 복사되었습니다.',
+          toastPageAdded: (name) => `「${name}」 페이지가 추가되었습니다.`,
+          toastPageDeleted: (name) => `「${name}」 페이지가 삭제되었습니다.`,
+          toastPageRenamed: (name) => `페이지 이름이 「${name}」으로 변경되었습니다.`,
           toastUnlocked: (slot) => `「${slot}」 잠금이 해제되었습니다.`,
           toastNeed5: (slot) => `「${slot}」 부위에 5개 옵션을 채워야 졸업할 수 있습니다.`,
           toastGraduated: (slot) => `「${slot}」 부위가 졸업 잠금되었습니다.`,
@@ -319,12 +407,12 @@
           toastSlotFull: (slot) => `「${slot}」 부위는 최대 5개까지 선택할 수 있습니다.`,
           toastLockedWarn: (slot) => `「${slot}」는 졸업 잠금 상태입니다. 먼저 잠금을 해제하세요.`,
           toastPresetApplied: (name, kept) => kept > 0 ? `「${name}」 적용 완료 (졸업 ${kept}개 유지).` : `「${name}」 적용 완료.`,
-          toastResetAll: '모든 선택이 초기화되었습니다.',
+          toastResetAll: '이 페이지의 모든 선택이 초기화되었습니다.',
           toastResetKeepLocked: (n) => `잠기지 않은 부위만 초기화되었습니다 (졸업 ${n}개 유지).`,
           toastSaved: '프리셋이 로컬에 저장되었습니다.',
-          toastLoaded: '프리셋을 불러왔습니다.',
+          toastLoaded: '현재 페이지에 프리셋을 불러왔습니다.',
           toastDeleted: '프리셋이 삭제되었습니다.',
-          toastImported: 'JSON을 불러왔습니다.',
+          toastImported: 'JSON을 현재 페이지에 불러왔습니다.',
           toastImportError: '올바른 JSON 파일이 아닙니다.',
         },
         zh: {
@@ -334,8 +422,17 @@
           btnPresetMin: '小外預設',
           presetMaxName: '大外預設',
           presetMinName: '小外預設',
+          btnBackupExport: '匯出檔案',
+          btnBackupImport: '匯入檔案',
           btnPresets: '預設',
+          toastBackupSaved: '已下載完整備份檔案（.json）。',
+          toastBackupLoaded: '已匯入完整備份檔案。',
           btnReset: '重置',
+          renameBtn: '重新命名',
+          renameModalTitle: '修改頁面名稱',
+          addPageTitle: '新增頁面',
+          deletePageTitle: '刪除頁面',
+          defaultPageName: (n) => `頁面 ${n}`,
           selectedHeading: '已選裝備詞條',
           totalProgressLabel: '總進度',
           copyList: '複製清單',
@@ -346,6 +443,11 @@
           matrixHint: '左鍵 +1 · 右鍵 -1',
           lockColHeader: '鎖定狀態',
           affixColHeader: '詞條',
+          targetColLabel: '期望',
+          targetTitle: '點擊輸入 · 滾輪上下調整',
+          targetShort: (n) => `缺${n}`,
+          targetMet: '已達',
+          tabDblClickTitle: '雙擊修改名稱',
           unitCount: '條',
           gradBtn: '畢業',
           gradDoneBtn: '🔒 已畢業',
@@ -368,6 +470,9 @@
           exportJson: '複製 JSON',
           importJson: '匯入 JSON',
           toastCopied: '已複製到剪貼簿。',
+          toastPageAdded: (name) => `已新增「${name}」。`,
+          toastPageDeleted: (name) => `已刪除「${name}」。`,
+          toastPageRenamed: (name) => `已重新命名為「${name}」。`,
           toastUnlocked: (slot) => `已解除「${slot}」鎖定。`,
           toastNeed5: (slot) => `「${slot}」需選滿 5 條詞條才可畢業。`,
           toastGraduated: (slot) => `「${slot}」已畢業並鎖定。`,
@@ -379,17 +484,16 @@
           toastSlotFull: (slot) => `「${slot}」已達上限 (5/5)。`,
           toastLockedWarn: (slot) => `「${slot}」已畢業鎖定，請先解除鎖定。`,
           toastPresetApplied: (name, kept) => kept > 0 ? `已套用「${name}」（保留 ${kept} 個已畢業部位）。` : `已套用「${name}」。`,
-          toastResetAll: '已清空所有選擇。',
+          toastResetAll: '已清空此頁面的所有選擇。',
           toastResetKeepLocked: (n) => `已重置未鎖定部位（保留 ${n} 個已畢業部位）。`,
           toastSaved: '預設已保存到本地。',
-          toastLoaded: '已載入預設。',
+          toastLoaded: '已載入預設至當前頁面。',
           toastDeleted: '已刪除預設。',
-          toastImported: '已匯入 JSON。',
+          toastImported: '已匯入 JSON 至當前頁面。',
           toastImportError: '無效的 JSON 檔案。',
         }
       };
 
-      // Verified Korean Where Winds Meet (연운) slot names + Traditional Chinese labels
       const SLOTS = [
         { id: 'mainWeapon', ko: '주무기',   zh: '主武器' },
         { id: 'subWeapon',  ko: '서브무기', zh: '副武器' },
@@ -401,22 +505,20 @@
         { id: 'hand',       ko: '장갑',     zh: '手' },
       ];
 
-      // Verified Korean Where Winds Meet (연운) affix terminology:
-      // 勁=근력, 勢=기세, 敏=민첩, 精準率=정확률, 會心率=치명타 확률, 會意率=각성 확률, 神力=신력(보스·무술 피해)
       const AFFIX_ROWS = [
-        { id: 'maxPhys',      ko: '최대 외공',       zh: '最大外功',      caps: [2,2,2,2,1,1,1,1], exempt: false, tipKo: '' },
-        { id: 'minPhys',      ko: '최소 외공',       zh: '最小外功',      caps: [2,2,2,2,1,1,1,1], exempt: false, tipKo: '' },
-        { id: 'jing',         ko: '내공',            zh: '勁',            caps: [1,1,1,1,1,1,2,2], exempt: false, tipKo: '勁 (최소·최대 외공 상승)' },
-        { id: 'shi',          ko: '기세',            zh: '勢',            caps: [2,2,1,1,1,1,1,1], exempt: false, tipKo: '勢 (최대 외공·각성 확률 상승)' },
-        { id: 'min',          ko: '민첩',            zh: '敏',            caps: [2,2,1,1,1,1,1,1], exempt: false, tipKo: '敏 (최소 외공·치명타 확률 상승)' },
-        { id: 'precision',    ko: '정확도',          zh: '精準率',        caps: [1,1,1,1,2,2,2,2], exempt: false, tipKo: '精準率' },
-        { id: 'crit',         ko: '치명타 확률',     zh: '會心率',        caps: [1,1,1,1,2,2,2,2], exempt: false, tipKo: '會心率' },
-        { id: 'affinity',     ko: '각성 확률',       zh: '會意率',        caps: [1,1,1,1,2,2,2,2], exempt: false, tipKo: '會意率' },
-        { id: 'divinePower',  ko: '피증',            zh: '神力',          caps: [1,1,1,1,1,1,1,1], exempt: false, tipKo: '보스/전체/무술 피해 증가 계열 통칭' },
+        { id: 'maxPhys',      ko: '최대 외공',           zh: '最大外功',      caps: [2,2,2,2,1,1,1,1], exempt: false, tipKo: '' },
+        { id: 'minPhys',      ko: '최소 외공',           zh: '最小外功',      caps: [2,2,2,2,1,1,1,1], exempt: false, tipKo: '' },
+        { id: 'jing',         ko: '내공',                zh: '勁',            caps: [1,1,1,1,1,1,2,2], exempt: false, tipKo: '勁 (최소·최대 외공 상승)' },
+        { id: 'shi',          ko: '기세',                zh: '勢',            caps: [2,2,1,1,1,1,1,1], exempt: false, tipKo: '勢 (최대 외공·각성 확률 상승)' },
+        { id: 'min',          ko: '민첩',                zh: '敏',            caps: [2,2,1,1,1,1,1,1], exempt: false, tipKo: '敏 (최소 외공·치명타 확률 상승)' },
+        { id: 'precision',    ko: '정확도',              zh: '精準率',        caps: [1,1,1,1,2,2,2,2], exempt: false, tipKo: '精準率' },
+        { id: 'crit',         ko: '치명타 확률',         zh: '會心率',        caps: [1,1,1,1,2,2,2,2], exempt: false, tipKo: '會心率' },
+        { id: 'affinity',     ko: '각성 확률',           zh: '會意率',        caps: [1,1,1,1,2,2,2,2], exempt: false, tipKo: '會意率' },
+        { id: 'divinePower',  ko: '피증',                zh: '神力',          caps: [1,1,1,1,1,1,1,1], exempt: false, tipKo: '보스/전체/무술 피해 증가 계열 통칭' },
         { id: 'maxMainElem',  ko: '최대 무상/최대 자속', zh: '大無相/大本屬', caps: [2,2,1,1,1,1,1,1], exempt: false, tipKo: '최대 무상 / 자신 유파 속성 공격' },
         { id: 'minMainElem',  ko: '최소 무상/최소 자속', zh: '小無相/小本屬', caps: [2,2,1,1,1,1,1,1], exempt: false, tipKo: '최소 무상 / 자신 유파 속성 공격' },
-        { id: 'maxOtherElem', ko: '최대 타속',       zh: '大外屬',        caps: [2,2,2,2,2,2,2,2], exempt: true,  tipKo: '타속 최대 속성 공격 (2/2 제한 제외)' },
-        { id: 'minOtherElem', ko: '최소 타속',       zh: '小外屬',        caps: [2,2,2,2,2,2,2,2], exempt: true,  tipKo: '타속 최소 속성 공격 (2/2 제한 제외)' },
+        { id: 'maxOtherElem', ko: '최대 타속',           zh: '大外屬',        caps: [2,2,2,2,2,2,2,2], exempt: true,  tipKo: '타속 최대 속성 공격 (2/2 제한 제외)' },
+        { id: 'minOtherElem', ko: '최소 타속',           zh: '小外屬',        caps: [2,2,2,2,2,2,2,2], exempt: true,  tipKo: '타속 최소 속성 공격 (2/2 제한 제외)' },
       ];
 
       function createEmptyMatrix() {
@@ -427,6 +529,32 @@
 
       function createEmptyLocks() {
         return SLOTS.map(() => false);
+      }
+
+      function createEmptyTargets() {
+        const tg = {};
+        AFFIX_ROWS.forEach(r => { tg[r.id] = 0; });
+        return tg;
+      }
+
+      function normalizeTargets(input) {
+        const tg = createEmptyTargets();
+        if (!input || typeof input !== 'object') return tg;
+        AFFIX_ROWS.forEach(r => {
+          const maxPossible = r.caps.reduce((a, c) => a + c, 0);
+          tg[r.id] = Math.max(0, Math.min(maxPossible, Math.floor(Number(input[r.id]) || 0)));
+        });
+        return tg;
+      }
+
+      function createPage(index, customName = null) {
+        return {
+          id: `page_${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${index}`,
+          name: customName, // null => display localized defaultPageName(index + 1)
+          matrix: createEmptyMatrix(),
+          locked: createEmptyLocks(),
+          targets: createEmptyTargets(),
+        };
       }
 
       function safeGet(key) {
@@ -447,11 +575,8 @@
           let foundMax2 = false;
           for (const r of AFFIX_ROWS) {
             if (!r.exempt && m[r.id][col] >= 2) {
-              if (foundMax2) {
-                m[r.id][col] = 1;
-              } else {
-                foundMax2 = true;
-              }
+              if (foundMax2) m[r.id][col] = 1;
+              else foundMax2 = true;
             }
           }
         }
@@ -468,23 +593,70 @@
         return locks;
       }
 
-      let state = (() => {
+      function detectBrowserLang() {
         try {
-          const raw = safeGet(STORAGE_KEY) || safeGet('yysls_simple_affix_state_v3');
-          if (!raw) return { lang: 'ko', matrix: createEmptyMatrix(), locked: createEmptyLocks() };
-          const parsed = JSON.parse(raw);
-          const matrix = normalizeMatrix(parsed.matrix);
-          const locked = normalizeLocks(parsed.locked, matrix);
-          const lang = parsed.lang === 'zh' ? 'zh' : 'ko';
-          return { lang, matrix, locked };
+          const list = Array.isArray(navigator.languages) && navigator.languages.length
+            ? navigator.languages
+            : [navigator.language || 'ko'];
+          for (const code of list) {
+            const lower = String(code || '').toLowerCase();
+            if (lower.startsWith('zh')) return 'zh';
+            if (lower.startsWith('ko')) return 'ko';
+          }
+          return 'ko';
         } catch (e) {
-          return { lang: 'ko', matrix: createEmptyMatrix(), locked: createEmptyLocks() };
+          return 'ko';
         }
-      })();
+      }
 
+      function initState() {
+        try {
+          const raw = safeGet(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const lang = parsed.lang === 'zh' ? 'zh' : 'ko';
+            const pages = Array.isArray(parsed.pages) && parsed.pages.length >= 1
+              ? parsed.pages.map((p, idx) => {
+                  const matrix = normalizeMatrix(p.matrix);
+                  return {
+                    id: typeof p.id === 'string' && p.id ? p.id : `page_${idx}`,
+                    name: typeof p.name === 'string' && p.name.trim() ? p.name.trim() : null,
+                    matrix,
+                    locked: normalizeLocks(p.locked, matrix),
+                    targets: normalizeTargets(p.targets),
+                  };
+                })
+              : [];
+            while (pages.length < FIXED_PAGE_COUNT) {
+              pages.push(createPage(pages.length));
+            }
+            const activePageId = pages.some(p => p.id === parsed.activePageId) ? parsed.activePageId : pages[0].id;
+            return { lang, activePageId, pages };
+          }
+
+          // Migrate seamlessly from single-page v4 state into Page 1
+          const legacyRaw = safeGet(LEGACY_STATE_KEY);
+          const pages = [];
+          for (let i = 0; i < FIXED_PAGE_COUNT; i++) pages.push(createPage(i));
+          let lang = detectBrowserLang();
+          if (legacyRaw) {
+            const legacy = JSON.parse(legacyRaw);
+            lang = legacy.lang === 'zh' ? 'zh' : 'ko';
+            pages[0].matrix = normalizeMatrix(legacy.matrix);
+            pages[0].locked = normalizeLocks(legacy.locked, pages[0].matrix);
+          }
+          return { lang, activePageId: pages[0].id, pages };
+        } catch (e) {
+          const pages = [];
+          for (let i = 0; i < FIXED_PAGE_COUNT; i++) pages.push(createPage(i));
+          return { lang: detectBrowserLang(), activePageId: pages[0].id, pages };
+        }
+      }
+
+      let state = initState();
       let presets = (() => {
         try {
-          const raw = safeGet(PRESETS_KEY) || safeGet('yysls_simple_affix_presets_v3');
+          const raw = safeGet(PRESETS_KEY);
           return raw ? JSON.parse(raw) : [];
         } catch (e) {
           return [];
@@ -497,6 +669,19 @@
 
       function T() {
         return I18N[state.lang] || I18N.ko;
+      }
+
+      function getActivePage() {
+        let p = state.pages.find(x => x.id === state.activePageId);
+        if (!p) {
+          p = state.pages[0];
+          state.activePageId = p.id;
+        }
+        return p;
+      }
+
+      function getPageDisplayName(page, idx) {
+        return page.name ? page.name : T().defaultPageName(idx + 1);
       }
 
       function slotName(slot) {
@@ -546,31 +731,33 @@
         return String(str).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
       }
 
-      function getSlotUsed(colIdx) {
-        return AFFIX_ROWS.reduce((sum, r) => sum + ((state.matrix[r.id] && state.matrix[r.id][colIdx]) || 0), 0);
+      function getSlotUsed(page, colIdx) {
+        return AFFIX_ROWS.reduce((sum, r) => sum + ((page.matrix[r.id] && page.matrix[r.id][colIdx]) || 0), 0);
       }
 
-      function hasOtherNonExemptAt2(colIdx, excludeRowId) {
-        return AFFIX_ROWS.some(r => !r.exempt && r.id !== excludeRowId && (state.matrix[r.id][colIdx] || 0) >= 2);
+      function hasOtherNonExemptAt2(page, colIdx, excludeRowId) {
+        return AFFIX_ROWS.some(r => !r.exempt && r.id !== excludeRowId && (page.matrix[r.id][colIdx] || 0) >= 2);
       }
 
-      function getEffectiveCap(row, colIdx) {
+      function getEffectiveCap(page, row, colIdx) {
         if (row.exempt) return row.caps[colIdx];
-        if (row.caps[colIdx] >= 2 && hasOtherNonExemptAt2(colIdx, row.id)) {
+        if (row.caps[colIdx] >= 2 && hasOtherNonExemptAt2(page, colIdx, row.id)) {
           return 1;
         }
         return row.caps[colIdx];
       }
 
-      function getAggregatedCounts() {
+      function getAggregatedCounts(page) {
         const rows = [];
         let total = 0;
+        const targets = page.targets || {};
         for (const r of AFFIX_ROWS) {
-          const arr = state.matrix[r.id] || [];
+          const arr = page.matrix[r.id] || [];
           const count = arr.reduce((a, c) => a + (c || 0), 0);
-          if (count > 0) {
-            rows.push({ row: r, count });
-            total += count;
+          const target = Number(targets[r.id]) || 0;
+          total += count;
+          if (count > 0 || target > 0) {
+            rows.push({ row: r, count, target });
           }
         }
         return { rows, total };
@@ -585,6 +772,7 @@
           if (typeof dict[key] === 'string') el.textContent = dict[key];
         });
         document.getElementById('presetNameInput').placeholder = dict.presetPlaceholder;
+        document.getElementById('btnAddPage').title = dict.addPageTitle;
 
         const koBtn = document.getElementById('langKoBtn');
         const zhBtn = document.getElementById('langZhBtn');
@@ -597,11 +785,56 @@
         }
       }
 
+      function renderTabs() {
+        const dict = T();
+        const tabsHtml = state.pages.map((p, idx) => {
+          const isActive = p.id === state.activePageId;
+          const displayName = getPageDisplayName(p, idx);
+          const count = getAggregatedCounts(p).total;
+          const isExtra = idx >= FIXED_PAGE_COUNT;
+
+          return `
+            <div class="group relative flex shrink-0 items-center rounded-t-md border border-b-0 transition ${
+              isActive
+                ? 'border-gold/55 bg-obsidian text-gold shadow-[0_-2px_10px_rgba(224,184,97,0.08)]'
+                : 'border-transparent bg-panel/60 text-muted hover:border-line hover:bg-card/70 hover:text-slate-200'
+            }">
+              <button
+                type="button"
+                data-switch-page="${p.id}"
+                title="${dict.tabDblClickTitle}"
+                class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium whitespace-nowrap"
+              >
+                <span>${escapeHtml(displayName)}</span>
+                <span class="rounded px-1 py-0.5 font-mono text-[10px] tabular-nums ${
+                  isActive ? 'bg-gold/15 text-gold' : 'bg-card text-faint'
+                }">${count}</span>
+              </button>
+              ${isExtra ? `
+                <button
+                  type="button"
+                  data-delete-page="${p.id}"
+                  title="${dict.deletePageTitle}"
+                  class="mr-1 rounded px-1 text-xs leading-none text-faint transition hover:bg-card hover:text-rose-300"
+                >×</button>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+        document.getElementById('pageTabsList').innerHTML = tabsHtml;
+      }
+
       function renderAll() {
         applyI18n();
+        renderTabs();
+
         const dict = T();
-        const { rows, total } = getAggregatedCounts();
-        const graduatedCount = state.locked.filter(Boolean).length;
+        const page = getActivePage();
+        const pageIdx = state.pages.findIndex(x => x.id === page.id);
+        document.getElementById('activePageTitle').textContent = getPageDisplayName(page, pageIdx);
+
+        const { rows, total } = getAggregatedCounts(page);
+        const graduatedCount = page.locked.filter(Boolean).length;
 
         // Left summary header & progress bar
         document.getElementById('totalSelectedBadge').textContent = `${total} ${dict.unitCount}`;
@@ -614,21 +847,31 @@
         if (rows.length === 0) {
           listEl.innerHTML = `<div class="rounded border border-dashed border-line bg-card/40 px-3 py-6 text-center text-xs leading-relaxed text-faint">${dict.emptySelected}</div>`;
         } else {
-          listEl.innerHTML = rows.map(({ row, count }) => {
+          listEl.innerHTML = rows.map(({ row, count, target }) => {
             const activeSlots = SLOTS
-              .map((s, idx) => ({ s, cnt: state.matrix[row.id][idx] || 0, locked: state.locked[idx] }))
+              .map((s, idx) => ({ s, cnt: page.matrix[row.id][idx] || 0, locked: page.locked[idx] }))
               .filter(x => x.cnt > 0)
               .map(x => `${slotName(x.s)}${x.cnt > 1 ? x.cnt : ''}${x.locked ? '🔒' : ''}`)
               .join(' · ');
+            const needMore = target > count;
+            const targetBadge = target > 0
+              ? (needMore
+                ? `<span class="rounded border border-amber-400/40 bg-amber-400/12 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-300 tabular-nums">${dict.targetShort(target - count)}</span>`
+                : `<span class="rounded border border-emerald-400/35 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">${dict.targetMet}</span>`)
+              : '';
+            const countDisplay = target > 0 ? `${count}/${target}` : `× ${count}`;
 
             return `
-              <div class="flex items-center justify-between gap-2 rounded-md border border-lineSoft bg-card/90 px-3 py-2 transition hover:border-line">
+              <div class="flex items-center justify-between gap-2 rounded-md border ${needMore ? 'border-amber-400/35 bg-amber-400/[0.04]' : 'border-lineSoft bg-card/90'} px-3 py-2 transition hover:border-line">
                 <div class="min-w-0">
-                  <div class="truncate text-[13px] font-medium text-slate-100">${rowName(row)}</div>
-                  <div class="mt-0.5 truncate text-[10px] text-muted">${activeSlots}</div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="truncate text-[13px] font-medium text-slate-100">${rowName(row)}</span>
+                    ${targetBadge}
+                  </div>
+                  <div class="mt-0.5 truncate text-[10px] text-muted">${activeSlots || (target > 0 ? `${dict.targetColLabel}: ${target}` : '')}</div>
                 </div>
-                <div class="flex shrink-0 items-center gap-2">
-                  <span class="rounded bg-gold/15 px-2 py-0.5 font-mono text-xs font-bold text-gold tabular-nums">× ${count}</span>
+                <div class="flex shrink-0 items-center gap-1.5">
+                  <span class="rounded bg-gold/15 px-2 py-0.5 font-mono text-xs font-bold text-gold tabular-nums">${countDisplay}</span>
                   <button type="button" data-clear-affix="${row.id}" class="rounded px-1 text-sm leading-none text-faint transition hover:bg-panel hover:text-rose-300" title="${dict.clearRowTitle}">×</button>
                 </div>
               </div>
@@ -638,10 +881,10 @@
 
         // Top Graduate Row
         const gradHtml = [
-          `<th class="sticky-col w-56 px-3 py-2 text-left text-[10px] font-medium text-faint">${dict.lockColHeader}</th>`,
+          `<th class="sticky-col w-72 px-3 py-2 text-left text-[10px] font-medium text-faint">${dict.lockColHeader}</th>`,
           ...SLOTS.map((slot, idx) => {
-            const used = getSlotUsed(idx);
-            const isLocked = Boolean(state.locked[idx]);
+            const used = getSlotUsed(page, idx);
+            const isLocked = Boolean(page.locked[idx]);
             const canGrad = used === 5;
             let btnClass = '';
             let btnLabel = dict.gradBtn;
@@ -670,11 +913,11 @@
 
         // Column Header Row
         const headerHtml = [
-          `<th class="sticky-col w-56 px-3 py-2.5 text-left text-[11px] font-semibold text-muted">${dict.affixColHeader}</th>`,
+          `<th class="sticky-col w-72 px-3 py-2.5 text-left text-[11px] font-semibold text-muted"><div class="flex items-center justify-between gap-2"><span>${dict.affixColHeader}</span><span class="text-[10px] font-normal text-amber-200/80">${dict.targetColLabel}</span></div></th>`,
           ...SLOTS.map((slot, idx) => {
-            const used = getSlotUsed(idx);
+            const used = getSlotUsed(page, idx);
             const isFull = used >= 5;
-            const isLocked = Boolean(state.locked[idx]);
+            const isLocked = Boolean(page.locked[idx]);
             return `
               <th class="px-1.5 py-2.5 text-center ${isLocked ? 'col-locked-header' : ''}">
                 <div class="text-xs font-semibold whitespace-nowrap ${isLocked ? 'text-emerald-300' : (isFull ? 'text-gold' : 'text-slate-100')}">${slotName(slot)}</div>
@@ -687,17 +930,22 @@
 
         // Matrix Body
         const bodyHtml = AFFIX_ROWS.map(row => {
-          const arr = state.matrix[row.id];
+          const arr = page.matrix[row.id];
           const rowSum = arr.reduce((a, c) => a + (c || 0), 0);
-          const rowMaxEff = row.caps.reduce((a, cap, col) => a + getEffectiveCap(row, col), 0);
+          const rowMaxRaw = row.caps.reduce((a, c) => a + c, 0);
+          const rowMaxEff = row.caps.reduce((a, cap, col) => a + getEffectiveCap(page, row, col), 0);
           const isAllMax = rowSum >= rowMaxEff && rowMaxEff > 0;
           const isEmpty = rowSum === 0;
+          const targetVal = Number((page.targets && page.targets[row.id]) || 0);
+          const needsMore = targetVal > rowSum;
 
           const cells = row.caps.map((cap, colIdx) => {
             const cur = arr[colIdx] || 0;
-            const isLocked = Boolean(state.locked[colIdx]);
-            const effCap = getEffectiveCap(row, colIdx);
+            const isLocked = Boolean(page.locked[colIdx]);
+            const effCap = getEffectiveCap(page, row, colIdx);
+            const slotUsed = getSlotUsed(page, colIdx);
             const restrictedByOther2 = !row.exempt && cap >= 2 && effCap === 1;
+            const canPickMore = !isLocked && cur < effCap && slotUsed < 5;
 
             let cls = '';
             if (cur >= effCap) {
@@ -708,6 +956,7 @@
               cls = 'bg-cell border-line text-slate-300 hover:bg-cellHover hover:border-slate-500';
             }
 
+            if (needsMore && canPickMore) cls += ' matrix-cell-needed';
             if (isLocked) cls += ' col-locked-cell';
 
             return `
@@ -730,8 +979,31 @@
             <tr class="hover:bg-white/[0.015]">
               <td class="sticky-col px-3 py-1.5">
                 <div class="flex items-center justify-between gap-2">
-                  <span${labelTitle} class="whitespace-nowrap text-xs font-medium ${row.exempt ? 'text-sky-200' : 'text-slate-200'}">${rowName(row)}</span>
-                  <div class="flex shrink-0 items-center gap-1">
+                  <div class="flex min-w-0 items-center gap-1.5">
+                    <span${labelTitle} class="whitespace-nowrap text-xs font-medium ${row.exempt ? 'text-sky-200' : 'text-slate-200'}">${rowName(row)}</span>
+                  </div>
+                  <div class="flex shrink-0 items-center gap-1.5">
+                    <!-- Target / Desired count stepper (- [input] + with mouse wheel) -->
+                    <div class="flex items-center rounded border ${needsMore ? 'border-amber-400/55 bg-amber-400/10' : 'border-line bg-card'}" title="${dict.targetTitle}">
+                      <button
+                        type="button"
+                        data-target-dec="${row.id}"
+                        class="flex h-6 w-5 items-center justify-center text-xs text-muted transition hover:text-gold"
+                      >-</button>
+                      <input
+                        type="number"
+                        min="0"
+                        max="${rowMaxRaw}"
+                        value="${targetVal}"
+                        data-target-input="${row.id}"
+                        class="target-input h-6 w-7 bg-transparent text-center font-mono text-[11px] font-semibold tabular-nums outline-none ${needsMore ? 'text-amber-300' : (targetVal > 0 ? 'text-emerald-300' : 'text-slate-300')}"
+                      />
+                      <button
+                        type="button"
+                        data-target-inc="${row.id}"
+                        class="flex h-6 w-5 items-center justify-center text-xs text-muted transition hover:text-gold"
+                      >+</button>
+                    </div>
                     <button
                       type="button"
                       data-select-all="${row.id}"
@@ -752,6 +1024,82 @@
         document.getElementById('matrixBody').innerHTML = bodyHtml;
       }
 
+      // Page Tabs Clicks (switch / delete extra page)
+      document.getElementById('pageTabsList').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('button[data-delete-page]');
+        if (delBtn) {
+          const id = delBtn.getAttribute('data-delete-page');
+          const idx = state.pages.findIndex(p => p.id === id);
+          if (idx < FIXED_PAGE_COUNT) return;
+          const removedName = getPageDisplayName(state.pages[idx], idx);
+          state.pages.splice(idx, 1);
+          if (state.activePageId === id) {
+            state.activePageId = state.pages[Math.max(0, idx - 1)].id;
+          }
+          saveState();
+          renderAll();
+          showToast(T().toastPageDeleted(removedName));
+          return;
+        }
+        const swBtn = e.target.closest('button[data-switch-page]');
+        if (swBtn) {
+          state.activePageId = swBtn.getAttribute('data-switch-page');
+          saveState();
+          renderAll();
+        }
+      });
+
+      document.getElementById('pageTabsList').addEventListener('dblclick', (e) => {
+        const swBtn = e.target.closest('button[data-switch-page]');
+        if (!swBtn) return;
+        state.activePageId = swBtn.getAttribute('data-switch-page');
+        saveState();
+        renderAll();
+        openRenameModal();
+      });
+
+      // Add New Page (+)
+      document.getElementById('btnAddPage').addEventListener('click', () => {
+        const newPage = createPage(state.pages.length);
+        state.pages.push(newPage);
+        state.activePageId = newPage.id;
+        saveState();
+        renderAll();
+        showToast(T().toastPageAdded(getPageDisplayName(newPage, state.pages.length - 1)), 'ok');
+      });
+
+      // Rename Active Page Modal
+      const renameModal = document.getElementById('renameModal');
+      const renameInput = document.getElementById('renamePageInput');
+      function openRenameModal() {
+        const page = getActivePage();
+        const idx = state.pages.findIndex(p => p.id === page.id);
+        renameInput.value = getPageDisplayName(page, idx);
+        renameModal.classList.remove('hidden');
+        renameModal.classList.add('flex');
+        setTimeout(() => renameInput.select(), 20);
+      }
+      function closeRenameModal() {
+        renameModal.classList.add('hidden');
+        renameModal.classList.remove('flex');
+      }
+      function confirmRename() {
+        const page = getActivePage();
+        const idx = state.pages.findIndex(p => p.id === page.id);
+        const val = renameInput.value.trim();
+        page.name = val || null;
+        saveState();
+        closeRenameModal();
+        renderAll();
+        showToast(T().toastPageRenamed(getPageDisplayName(page, idx)));
+      }
+      document.getElementById('btnRenamePage').addEventListener('click', openRenameModal);
+      document.getElementById('activePageTitle').addEventListener('click', openRenameModal);
+      document.getElementById('closeRenameModal').addEventListener('click', closeRenameModal);
+      document.getElementById('btnConfirmRename').addEventListener('click', confirmRename);
+      renameModal.addEventListener('click', (e) => { if (e.target === renameModal) closeRenameModal(); });
+      renameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') confirmRename(); });
+
       // Language Toggle
       document.getElementById('langKoBtn').addEventListener('click', () => {
         state.lang = 'ko';
@@ -768,19 +1116,20 @@
       document.getElementById('matrixGraduateRow').addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-graduate]');
         if (!btn) return;
+        const page = getActivePage();
         const dict = T();
         const col = Number(btn.getAttribute('data-graduate'));
-        if (state.locked[col]) {
-          state.locked[col] = false;
+        if (page.locked[col]) {
+          page.locked[col] = false;
           saveState();
           renderAll();
           showToast(dict.toastUnlocked(slotName(SLOTS[col])));
         } else {
-          if (getSlotUsed(col) !== 5) {
+          if (getSlotUsed(page, col) !== 5) {
             showToast(dict.toastNeed5(slotName(SLOTS[col])), 'warn');
             return;
           }
-          state.locked[col] = true;
+          page.locked[col] = true;
           saveState();
           renderAll();
           showToast(dict.toastGraduated(slotName(SLOTS[col])), 'ok');
@@ -788,8 +1137,52 @@
       });
 
       // Matrix Event Delegation
+      function setRowTarget(affixId, nextVal) {
+        const page = getActivePage();
+        if (!page.targets) page.targets = createEmptyTargets();
+        const row = AFFIX_ROWS.find(r => r.id === affixId);
+        if (!row) return;
+        const maxPossible = row.caps.reduce((a, c) => a + c, 0);
+        const clamped = Math.max(0, Math.min(maxPossible, Math.floor(Number(nextVal) || 0)));
+        page.targets[affixId] = clamped;
+        saveState();
+        renderAll();
+      }
+
       const matrixBody = document.getElementById('matrixBody');
+      matrixBody.addEventListener('change', (e) => {
+        const inp = e.target.closest('input[data-target-input]');
+        if (!inp) return;
+        setRowTarget(inp.getAttribute('data-target-input'), inp.value);
+      });
+
+      matrixBody.addEventListener('wheel', (e) => {
+        const inp = e.target.closest('input[data-target-input]');
+        if (!inp) return;
+        e.preventDefault();
+        const affixId = inp.getAttribute('data-target-input');
+        const page = getActivePage();
+        const cur = Number((page.targets && page.targets[affixId]) || 0);
+        const delta = e.deltaY < 0 ? 1 : -1;
+        setRowTarget(affixId, cur + delta);
+      }, { passive: false });
+
       matrixBody.addEventListener('click', (e) => {
+        const decBtn = e.target.closest('button[data-target-dec]');
+        if (decBtn) {
+          const affixId = decBtn.getAttribute('data-target-dec');
+          const page = getActivePage();
+          setRowTarget(affixId, Number((page.targets && page.targets[affixId]) || 0) - 1);
+          return;
+        }
+        const incBtn = e.target.closest('button[data-target-inc]');
+        if (incBtn) {
+          const affixId = incBtn.getAttribute('data-target-inc');
+          const page = getActivePage();
+          setRowTarget(affixId, Number((page.targets && page.targets[affixId]) || 0) + 1);
+          return;
+        }
+        const page = getActivePage();
         const dict = T();
 
         // Row Select All
@@ -801,16 +1194,13 @@
           let skippedLocked = 0;
           let cappedCount = 0;
           for (let col = 0; col < SLOTS.length; col++) {
-            if (state.locked[col]) {
-              skippedLocked++;
-              continue;
-            }
-            const effCap = getEffectiveCap(row, col);
-            const cur = state.matrix[affixId][col] || 0;
-            const remaining = Math.max(0, 5 - getSlotUsed(col));
+            if (page.locked[col]) { skippedLocked++; continue; }
+            const effCap = getEffectiveCap(page, row, col);
+            const cur = page.matrix[affixId][col] || 0;
+            const remaining = Math.max(0, 5 - getSlotUsed(page, col));
             const add = Math.min(effCap - cur, remaining);
-            if (add > 0) state.matrix[affixId][col] = cur + add;
-            if ((state.matrix[affixId][col] || 0) < row.caps[col]) cappedCount++;
+            if (add > 0) page.matrix[affixId][col] = cur + add;
+            if ((page.matrix[affixId][col] || 0) < row.caps[col]) cappedCount++;
           }
           saveState();
           renderAll();
@@ -829,11 +1219,11 @@
           const affixId = noneBtn.getAttribute('data-select-none');
           let skippedLocked = 0;
           for (let col = 0; col < SLOTS.length; col++) {
-            if (state.locked[col]) {
-              if ((state.matrix[affixId][col] || 0) > 0) skippedLocked++;
+            if (page.locked[col]) {
+              if ((page.matrix[affixId][col] || 0) > 0) skippedLocked++;
               continue;
             }
-            state.matrix[affixId][col] = 0;
+            page.matrix[affixId][col] = 0;
           }
           saveState();
           renderAll();
@@ -846,24 +1236,24 @@
         if (!btn) return;
         const affixId = btn.getAttribute('data-affix');
         const col = Number(btn.getAttribute('data-col'));
-        if (state.locked[col]) return;
+        if (page.locked[col]) return;
 
         const row = AFFIX_ROWS.find(r => r.id === affixId);
         if (!row) return;
-        const cur = state.matrix[affixId][col] || 0;
-        const used = getSlotUsed(col);
-        const effCap = getEffectiveCap(row, col);
+        const cur = page.matrix[affixId][col] || 0;
+        const used = getSlotUsed(page, col);
+        const effCap = getEffectiveCap(page, row, col);
 
         if (cur >= row.caps[col]) {
-          state.matrix[affixId][col] = 0;
+          page.matrix[affixId][col] = 0;
         } else if (cur >= effCap) {
           showToast(dict.toastSingle2Warn(slotName(SLOTS[col])), 'warn');
-          state.matrix[affixId][col] = 0;
+          page.matrix[affixId][col] = 0;
         } else if (used >= 5) {
           showToast(dict.toastSlotFull(slotName(SLOTS[col])), 'warn');
           return;
         } else {
-          state.matrix[affixId][col] = cur + 1;
+          page.matrix[affixId][col] = cur + 1;
         }
         saveState();
         renderAll();
@@ -874,30 +1264,29 @@
         const btn = e.target.closest('button[data-affix]');
         if (!btn) return;
         e.preventDefault();
+        const page = getActivePage();
         const affixId = btn.getAttribute('data-affix');
         const col = Number(btn.getAttribute('data-col'));
-        if (state.locked[col]) {
+        if (page.locked[col]) {
           showToast(T().toastLockedWarn(slotName(SLOTS[col])), 'warn');
           return;
         }
-        const cur = state.matrix[affixId][col] || 0;
+        const cur = page.matrix[affixId][col] || 0;
         if (cur > 0) {
-          state.matrix[affixId][col] = cur - 1;
+          page.matrix[affixId][col] = cur - 1;
           saveState();
           renderAll();
         }
       });
 
-      // Quick presets
+      // Quick presets (scoped to active page)
       function applyQuickPreset(presetName, targetMatrix) {
+        const page = getActivePage();
         let skippedLocked = 0;
         for (let col = 0; col < SLOTS.length; col++) {
-          if (state.locked[col]) {
-            skippedLocked++;
-            continue;
-          }
+          if (page.locked[col]) { skippedLocked++; continue; }
           AFFIX_ROWS.forEach(r => {
-            state.matrix[r.id][col] = (targetMatrix[r.id] && targetMatrix[r.id][col]) || 0;
+            page.matrix[r.id][col] = (targetMatrix[r.id] && targetMatrix[r.id][col]) || 0;
           });
         }
         saveState();
@@ -907,19 +1296,19 @@
 
       document.getElementById('btnPresetMaxPhys').addEventListener('click', () => {
         const m = createEmptyMatrix();
-        m.maxPhys     = [2,2,2,2,1,1,1,1]; // 12
-        m.jing        = [1,1,1,1,1,1,2,2]; // 10 (pants & hand 2/2)
-        m.shi         = [1,1,1,1,1,1,1,1]; // 8
-        m.divinePower = [1,0,1,1,0,0,1,1]; // cols 1,3,4,7,8
+        m.maxPhys     = [2,2,2,2,1,1,1,1];
+        m.jing        = [1,1,1,1,1,1,2,2];
+        m.shi         = [1,1,1,1,1,1,1,1];
+        m.divinePower = [1,0,1,1,0,0,1,1];
         applyQuickPreset(T().presetMaxName, m);
       });
 
       document.getElementById('btnPresetMinPhys').addEventListener('click', () => {
         const m = createEmptyMatrix();
-        m.minPhys     = [2,2,2,2,1,1,1,1]; // 12
-        m.min         = [1,1,1,1,1,1,1,1]; // 8
-        m.maxMainElem = [1,1,1,1,1,1,1,1]; // 8
-        m.divinePower = [1,0,1,1,0,0,1,1]; // cols 1,3,4,7,8
+        m.minPhys     = [2,2,2,2,1,1,1,1];
+        m.min         = [1,1,1,1,1,1,1,1];
+        m.maxMainElem = [1,1,1,1,1,1,1,1];
+        m.divinePower = [1,0,1,1,0,0,1,1];
         applyQuickPreset(T().presetMinName, m);
       });
 
@@ -927,51 +1316,47 @@
       document.getElementById('selectedAffixList').addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-clear-affix]');
         if (!btn) return;
+        const page = getActivePage();
         const id = btn.getAttribute('data-clear-affix');
         let skipped = 0;
         for (let col = 0; col < SLOTS.length; col++) {
-          if (state.locked[col]) {
-            if ((state.matrix[id][col] || 0) > 0) skipped++;
+          if (page.locked[col]) {
+            if ((page.matrix[id][col] || 0) > 0) skipped++;
             continue;
           }
-          state.matrix[id][col] = 0;
+          page.matrix[id][col] = 0;
         }
         saveState();
         renderAll();
         if (skipped > 0) showToast(T().toastClearedKeepLocked(skipped), 'warn');
       });
 
-      // Reset
+      // Reset active page
       document.getElementById('btnReset').addEventListener('click', () => {
+        const page = getActivePage();
         let skipped = 0;
         for (let col = 0; col < SLOTS.length; col++) {
-          if (state.locked[col]) {
-            skipped++;
-            continue;
-          }
-          AFFIX_ROWS.forEach(r => { state.matrix[r.id][col] = 0; });
+          if (page.locked[col]) { skipped++; continue; }
+          AFFIX_ROWS.forEach(r => { page.matrix[r.id][col] = 0; });
         }
         saveState();
         renderAll();
-        if (skipped > 0) {
-          showToast(T().toastResetKeepLocked(skipped), 'warn');
-        } else {
-          showToast(T().toastResetAll);
-        }
+        if (skipped > 0) showToast(T().toastResetKeepLocked(skipped), 'warn');
+        else showToast(T().toastResetAll);
       });
 
-      // Copy Summary List
+      // Copy Summary List for active page
       document.getElementById('btnCopyList').addEventListener('click', () => {
         const dict = T();
-        const { rows, total } = getAggregatedCounts();
+        const page = getActivePage();
+        const idx = state.pages.findIndex(p => p.id === page.id);
+        const { rows, total } = getAggregatedCounts(page);
+        const title = `[${getPageDisplayName(page, idx)}] ${dict.selectedHeading} (${total} ${dict.unitCount})`;
         if (rows.length === 0) {
-          copyText(`${dict.selectedHeading}: 0 ${dict.unitCount}`);
+          copyText(title);
           return;
         }
-        const lines = [
-          `${dict.selectedHeading} (${total} ${dict.unitCount})`,
-          ...rows.map(({ row, count }) => `${rowName(row)} × ${count}`)
-        ];
+        const lines = [title, ...rows.map(({ row, count }) => `${rowName(row)} × ${count}`)];
         copyText(lines.join('\n'));
       });
 
@@ -1015,13 +1400,16 @@
 
       document.getElementById('btnSavePreset').addEventListener('click', () => {
         const dict = T();
+        const page = getActivePage();
+        const idx = state.pages.findIndex(p => p.id === page.id);
         const inp = document.getElementById('presetNameInput');
-        const name = inp.value.trim() || `${dict.defaultPresetName} ${new Date().toLocaleDateString()}`;
+        const name = inp.value.trim() || `${getPageDisplayName(page, idx)} (${new Date().toLocaleDateString()})`;
         presets.unshift({
           name,
           savedAt: Date.now(),
-          matrix: normalizeMatrix(state.matrix),
-          locked: [...state.locked]
+          matrix: normalizeMatrix(page.matrix),
+          locked: [...page.locked],
+          targets: normalizeTargets(page.targets)
         });
         safeSet(PRESETS_KEY, JSON.stringify(presets));
         inp.value = '';
@@ -1035,8 +1423,10 @@
         if (loadBtn) {
           const item = presets[Number(loadBtn.getAttribute('data-load-preset'))];
           if (item && item.matrix) {
-            state.matrix = normalizeMatrix(item.matrix);
-            state.locked = normalizeLocks(item.locked, state.matrix);
+            const page = getActivePage();
+            page.matrix = normalizeMatrix(item.matrix);
+            page.locked = normalizeLocks(item.locked, page.matrix);
+            if (item.targets) page.targets = normalizeTargets(item.targets);
             saveState();
             renderAll();
             closePresetModal();
@@ -1053,8 +1443,89 @@
         }
       });
 
+      // Full Backup Save (.json file download)
+      document.getElementById('btnBackupExport').addEventListener('click', () => {
+        const payload = {
+          version: 5,
+          exportedAt: new Date().toISOString(),
+          lang: state.lang,
+          activePageId: state.activePageId,
+          pages: state.pages,
+          presets: presets
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateStr = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `wwm-diy-backup-${dateStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 500);
+        showToast(T().toastBackupSaved, 'ok');
+      });
+
+      // Full Backup Load (.json file upload)
+      document.getElementById('backupImportInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || typeof parsed !== 'object') throw new Error('invalid');
+
+            if (Array.isArray(parsed.pages) && parsed.pages.length >= 1) {
+              const restoredPages = parsed.pages.map((p, idx) => {
+                const matrix = normalizeMatrix(p.matrix);
+                return {
+                  id: typeof p.id === 'string' && p.id ? p.id : `page_${Date.now()}_${idx}`,
+                  name: typeof p.name === 'string' && p.name.trim() ? p.name.trim() : null,
+                  matrix,
+                  locked: normalizeLocks(p.locked, matrix),
+                  targets: normalizeTargets(p.targets),
+                };
+              });
+              while (restoredPages.length < FIXED_PAGE_COUNT) {
+                restoredPages.push(createPage(restoredPages.length));
+              }
+              state.pages = restoredPages;
+              state.activePageId = restoredPages.some(p => p.id === parsed.activePageId)
+                ? parsed.activePageId
+                : restoredPages[0].id;
+              if (parsed.lang === 'zh' || parsed.lang === 'ko') state.lang = parsed.lang;
+              if (Array.isArray(parsed.presets)) {
+                presets = parsed.presets;
+                safeSet(PRESETS_KEY, JSON.stringify(presets));
+              }
+              saveState();
+              renderAll();
+              showToast(T().toastBackupLoaded, 'ok');
+            } else if (parsed.matrix || typeof parsed === 'object') {
+              // Compatibility with single-page JSON backup
+              const mat = parsed.matrix || parsed;
+              const page = getActivePage();
+              page.matrix = normalizeMatrix(mat);
+              page.locked = normalizeLocks(parsed.locked, page.matrix);
+              if (parsed.targets) page.targets = normalizeTargets(parsed.targets);
+              saveState();
+              renderAll();
+              showToast(T().toastImported, 'ok');
+            } else {
+              throw new Error('invalid');
+            }
+          } catch (err) {
+            showToast(T().toastImportError, 'warn');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
       document.getElementById('btnExportJson').addEventListener('click', () => {
-        copyText(JSON.stringify({ matrix: state.matrix, locked: state.locked }, null, 2));
+        const page = getActivePage();
+        copyText(JSON.stringify({ matrix: page.matrix, locked: page.locked, targets: page.targets }, null, 2));
       });
 
       document.getElementById('importJsonInput').addEventListener('change', (e) => {
@@ -1066,8 +1537,10 @@
             const parsed = JSON.parse(String(reader.result));
             const mat = parsed && (parsed.matrix || parsed);
             if (!mat || typeof mat !== 'object') throw new Error('invalid');
-            state.matrix = normalizeMatrix(mat);
-            state.locked = normalizeLocks(parsed && parsed.locked, state.matrix);
+            const page = getActivePage();
+            page.matrix = normalizeMatrix(mat);
+            page.locked = normalizeLocks(parsed && parsed.locked, page.matrix);
+            if (parsed && parsed.targets) page.targets = normalizeTargets(parsed.targets);
             saveState();
             renderAll();
             closePresetModal();
@@ -1081,7 +1554,10 @@
       });
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closePresetModal();
+        if (e.key === 'Escape') {
+          closePresetModal();
+          closeRenameModal();
+        }
       });
 
       renderAll();
