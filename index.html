@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>裝備詞條統計表 — 本地 DIY 面板</title>
+  <title>장비 조율 옵션 통계표 — 로컬 DIY 패널</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
@@ -24,14 +24,11 @@
               DEFAULT: '#e0b861',
               dim: '#b38f44',
             },
-            emerald: {
-              accent: '#34d399',
-            },
             muted: '#8c96a8',
             faint: '#535d70',
           },
           fontFamily: {
-            sans: ['"Noto Sans TC"', 'Inter', 'system-ui', 'sans-serif'],
+            sans: ['"Noto Sans KR"', '"Noto Sans TC"', 'Inter', 'system-ui', 'sans-serif'],
             mono: ['Inter', 'ui-monospace', 'SFMono-Regular', 'monospace'],
           }
         }
@@ -45,7 +42,7 @@
     html, body {
       background-color: #0b0e14;
       color: #e6eaf2;
-      font-family: "Noto Sans TC", Inter, system-ui, sans-serif;
+      font-family: "Noto Sans KR", "Noto Sans TC", Inter, system-ui, sans-serif;
       overflow-x: hidden;
     }
     body {
@@ -126,7 +123,7 @@
 </head>
 <body class="antialiased selection:bg-gold/30 selection:text-gold">
 
-  <!-- Header with Quick Presets (大外預設 / 小外預設) -->
+  <!-- Header with Language Toggle & Quick Presets -->
   <header class="sticky top-0 z-30 border-b border-line bg-obsidian/90 backdrop-blur-md">
     <div class="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
       <div class="flex items-center gap-2.5">
@@ -138,29 +135,35 @@
             <rect x="14" y="14" width="7" height="7" rx="1"/>
           </svg>
         </div>
-        <h1 class="text-sm font-bold tracking-wide text-gold sm:text-base">裝備詞條統計表</h1>
-        <span class="hidden rounded border border-line bg-card px-1.5 py-0.5 text-[10px] text-muted sm:inline">本地保存</span>
+        <h1 class="text-sm font-bold tracking-wide text-gold sm:text-base" data-i18n="appTitle">장비 조율 옵션 통계표</h1>
+        <span class="hidden rounded border border-line bg-card px-1.5 py-0.5 text-[10px] text-muted sm:inline" data-i18n="localBadge">로컬 저장</span>
       </div>
 
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- Language Toggle -->
+        <div class="flex items-center rounded border border-line bg-panel p-0.5 text-xs">
+          <button id="langKoBtn" type="button" class="rounded px-2 py-1 font-medium transition">한국어</button>
+          <button id="langZhBtn" type="button" class="rounded px-2 py-1 font-medium transition">繁體中文</button>
+        </div>
+
         <!-- Quick Build Presets -->
         <button id="btnPresetMaxPhys" type="button" class="flex items-center gap-1 rounded border border-gold/45 bg-gold/12 px-2.5 py-1.5 text-xs font-semibold text-gold transition hover:bg-gold/25">
-          <span>大外預設</span>
+          <span data-i18n="btnPresetMax">최대외공 프리셋</span>
         </button>
         <button id="btnPresetMinPhys" type="button" class="flex items-center gap-1 rounded border border-sky-400/40 bg-sky-400/10 px-2.5 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-400/20">
-          <span>小外預設</span>
+          <span data-i18n="btnPresetMin">최소외공 프리셋</span>
         </button>
 
         <span class="mx-0.5 hidden h-4 w-px bg-line sm:inline-block"></span>
 
         <button id="btnPresets" type="button" class="flex items-center gap-1.5 rounded border border-line bg-card px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-gold/50 hover:text-gold">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-          <span>預設</span>
+          <span data-i18n="btnPresets">프리셋</span>
         </button>
 
         <button id="btnReset" type="button" class="flex items-center gap-1.5 rounded border border-line bg-card px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-rose-400/50 hover:text-rose-300">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-          <span>重置</span>
+          <span data-i18n="btnReset">초기화</span>
         </button>
       </div>
     </div>
@@ -168,20 +171,20 @@
 
   <!-- Main 2-Column Layout: Always Left Summary List + Right Matrix Table -->
   <main class="mx-auto max-w-[1520px] overflow-x-auto p-3 sm:p-5">
-    <div class="grid min-w-[980px] grid-cols-[230px_minmax(0,1fr)] gap-4">
+    <div class="grid min-w-[980px] grid-cols-[240px_minmax(0,1fr)] gap-4">
 
       <!-- Left: Aggregated Selected Affixes (Counts Only) -->
       <aside>
         <div class="sticky top-[68px] rounded-lg border border-line bg-panel p-4 shadow-lg">
           <div class="flex items-center justify-between border-b border-lineSoft pb-3">
-            <h2 class="text-sm font-semibold text-slate-100">已選裝備詞條</h2>
-            <span id="totalSelectedBadge" class="font-mono text-sm font-bold text-gold tabular-nums">0 條</span>
+            <h2 class="text-sm font-semibold text-slate-100" data-i18n="selectedHeading">선택된 장비 옵션</h2>
+            <span id="totalSelectedBadge" class="font-mono text-sm font-bold text-gold tabular-nums">0 개</span>
           </div>
 
           <!-- Progress Bar out of 40 total slots (8 * 5) -->
           <div class="mt-3">
             <div class="mb-1 flex items-center justify-between text-[11px] text-muted">
-              <span>總進度</span>
+              <span data-i18n="totalProgressLabel">전체 진행도</span>
               <span id="totalProgressText" class="font-mono tabular-nums text-slate-200">0 / 40</span>
             </div>
             <div class="h-1.5 w-full overflow-hidden rounded-full bg-card">
@@ -193,8 +196,8 @@
           <div id="selectedAffixList" class="mt-4 max-h-[58vh] space-y-1.5 overflow-y-auto pr-0.5 text-sm"></div>
 
           <div class="mt-4 flex items-center justify-between border-t border-lineSoft pt-3">
-            <span id="graduatedCountText" class="text-[10px] text-muted">已畢業：0 / 8</span>
-            <button id="btnCopyList" type="button" class="text-[11px] font-medium text-muted transition hover:text-gold">複製清單</button>
+            <span id="graduatedCountText" class="text-[10px] text-muted">졸업 완료: 0 / 8</span>
+            <button id="btnCopyList" type="button" class="text-[11px] font-medium text-muted transition hover:text-gold" data-i18n="copyList">목록 복사</button>
           </div>
         </div>
       </aside>
@@ -204,11 +207,11 @@
         <div class="rounded-lg border border-line bg-panel shadow-lg">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-lineSoft px-4 py-2.5">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-semibold text-slate-200">詞條選擇表</span>
-              <span class="rounded bg-card px-1.5 py-0.5 text-[10px] text-muted">每部位最多 5 條</span>
-              <span class="rounded border border-amber-400/25 bg-amber-400/10 px-1.5 py-0.5 text-[10px] text-amber-200/90">同部位非外屬僅限 1 項 2/2</span>
+              <span class="text-xs font-semibold text-slate-200" data-i18n="matrixTitle">조율 옵션 선택 표</span>
+              <span class="rounded bg-card px-1.5 py-0.5 text-[10px] text-muted" data-i18n="matrixRule">부위당 최대 5개</span>
+              <span class="rounded border border-amber-400/25 bg-amber-400/10 px-1.5 py-0.5 text-[10px] text-amber-200/90" data-i18n="matrixSingle2Rule">타속 외 동일 부위 2/2는 1종만 가능</span>
             </div>
-            <span class="text-[11px] text-muted">左鍵 +1 · 右鍵 -1</span>
+            <span class="text-[11px] text-muted" data-i18n="matrixHint">좌클릭 +1 · 우클릭 -1</span>
           </div>
 
           <div class="overflow-x-auto">
@@ -230,23 +233,23 @@
   <div id="presetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="flex max-h-[85vh] w-full max-w-md flex-col rounded-lg border border-line bg-panel p-4 shadow-2xl">
       <div class="mb-3 flex items-center justify-between border-b border-lineSoft pb-2.5">
-        <h3 class="text-sm font-bold text-gold">預設管理（本地保存）</h3>
+        <h3 class="text-sm font-bold text-gold" data-i18n="presetModalTitle">프리셋 관리 (로컬 저장)</h3>
         <button id="closePresetModal" type="button" class="rounded p-1 text-muted hover:bg-card hover:text-slate-100">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
 
       <div class="mb-3 flex gap-2">
-        <input id="presetNameInput" type="text" maxlength="32" placeholder="輸入預設名稱" class="flex-1 rounded border border-line bg-card px-2.5 py-1.5 text-xs text-slate-100 outline-none focus:border-gold/60" />
-        <button id="btnSavePreset" type="button" class="rounded bg-gold px-3 py-1.5 text-xs font-semibold text-obsidian hover:bg-[#ecc773]">保存</button>
+        <input id="presetNameInput" type="text" maxlength="32" placeholder="프리셋 이름 입력" class="flex-1 rounded border border-line bg-card px-2.5 py-1.5 text-xs text-slate-100 outline-none focus:border-gold/60" />
+        <button id="btnSavePreset" type="button" class="rounded bg-gold px-3 py-1.5 text-xs font-semibold text-obsidian hover:bg-[#ecc773]" data-i18n="saveBtn">저장</button>
       </div>
 
       <div id="presetList" class="mb-3 max-h-60 space-y-1.5 overflow-y-auto pr-0.5 text-xs"></div>
 
       <div class="flex items-center justify-between gap-2 border-t border-lineSoft pt-3">
-        <button id="btnExportJson" type="button" class="flex-1 rounded border border-line bg-card px-2.5 py-1.5 text-xs text-slate-200 hover:border-gold/50 hover:text-gold">複製 JSON</button>
+        <button id="btnExportJson" type="button" class="flex-1 rounded border border-line bg-card px-2.5 py-1.5 text-xs text-slate-200 hover:border-gold/50 hover:text-gold" data-i18n="exportJson">JSON 복사</button>
         <label class="flex-1 cursor-pointer rounded border border-line bg-card px-2.5 py-1.5 text-center text-xs text-slate-200 hover:border-gold/50 hover:text-gold">
-          <span>匯入 JSON</span>
+          <span data-i18n="importJson">JSON 불러오기</span>
           <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
         </label>
       </div>
@@ -263,32 +266,157 @@
       const STORAGE_KEY = 'yysls_simple_affix_state_v4';
       const PRESETS_KEY = 'yysls_simple_affix_presets_v4';
 
+      const I18N = {
+        ko: {
+          appTitle: '장비 조율 옵션 통계표',
+          localBadge: '로컬 저장',
+          btnPresetMax: '최대외공 프리셋',
+          btnPresetMin: '최소외공 프리셋',
+          presetMaxName: '최대외공 프리셋',
+          presetMinName: '최소외공 프리셋',
+          btnPresets: '프리셋',
+          btnReset: '초기화',
+          selectedHeading: '선택된 장비 옵션',
+          totalProgressLabel: '전체 진행도',
+          copyList: '목록 복사',
+          emptySelected: '오른쪽 표에서 옵션을 클릭하거나, 상단의 「최대외공 프리셋 / 최소외공 프리셋」을 눌러 보세요.',
+          matrixTitle: '조율 옵션 선택 표',
+          matrixRule: '부위당 최대 5개',
+          matrixSingle2Rule: '타속 외 동일 부위 2/2는 1종만 가능',
+          matrixHint: '좌클릭 +1 · 우클릭 -1',
+          lockColHeader: '잠금 상태',
+          affixColHeader: '옵션',
+          unitCount: '개',
+          gradBtn: '졸업',
+          gradDoneBtn: '🔒 졸업됨',
+          selectAllBtn: '전선택',
+          selectNoneBtn: '해제',
+          gradCount: (n) => `졸업 완료: ${n} / 8`,
+          gradTitleUnlock: '클릭해 잠금 해제',
+          gradTitleLock: '이 부위 잠그기',
+          gradTitleNeed5: '5개 옵션을 채워야 졸업할 수 있습니다',
+          cellLockedTitle: '졸업으로 잠긴 부위입니다',
+          cellRestrictedTitle: '동일 부위에 다른 비타속 옵션이 2/2로 선택되어 최대 1/1입니다',
+          clearRowTitle: '잠기지 않은 부위 비우기',
+          presetModalTitle: '프리셋 관리 (로컬 저장)',
+          presetPlaceholder: '프리셋 이름 입력',
+          saveBtn: '저장',
+          loadBtn: '불러오기',
+          deleteBtn: '삭제',
+          noPresets: '저장된 프리셋이 없습니다.',
+          defaultPresetName: '조율 세팅',
+          exportJson: 'JSON 복사',
+          importJson: 'JSON 불러오기',
+          toastCopied: '클립보드에 복사되었습니다.',
+          toastUnlocked: (slot) => `「${slot}」 잠금이 해제되었습니다.`,
+          toastNeed5: (slot) => `「${slot}」 부위에 5개 옵션을 채워야 졸업할 수 있습니다.`,
+          toastGraduated: (slot) => `「${slot}」 부위가 졸업 잠금되었습니다.`,
+          toastRowAllNote: (row, notes) => `「${row}」를 최대한 채웠습니다 (${notes.join(', ')}).`,
+          noteSkippedLocked: (n) => `졸업 ${n}개 제외`,
+          noteCapped: (n) => `${n}개 부위 제한 적용`,
+          toastClearedKeepLocked: (n) => `잠기지 않은 부위만 비웠습니다 (졸업 ${n}개 유지).`,
+          toastSingle2Warn: (slot) => `「${slot}」에 다른 비타속 옵션이 이미 2/2이므로 최대 1/1입니다.`,
+          toastSlotFull: (slot) => `「${slot}」 부위는 최대 5개까지 선택할 수 있습니다.`,
+          toastLockedWarn: (slot) => `「${slot}」는 졸업 잠금 상태입니다. 먼저 잠금을 해제하세요.`,
+          toastPresetApplied: (name, kept) => kept > 0 ? `「${name}」 적용 완료 (졸업 ${kept}개 유지).` : `「${name}」 적용 완료.`,
+          toastResetAll: '모든 선택이 초기화되었습니다.',
+          toastResetKeepLocked: (n) => `잠기지 않은 부위만 초기화되었습니다 (졸업 ${n}개 유지).`,
+          toastSaved: '프리셋이 로컬에 저장되었습니다.',
+          toastLoaded: '프리셋을 불러왔습니다.',
+          toastDeleted: '프리셋이 삭제되었습니다.',
+          toastImported: 'JSON을 불러왔습니다.',
+          toastImportError: '올바른 JSON 파일이 아닙니다.',
+        },
+        zh: {
+          appTitle: '裝備詞條統計表',
+          localBadge: '本地保存',
+          btnPresetMax: '大外預設',
+          btnPresetMin: '小外預設',
+          presetMaxName: '大外預設',
+          presetMinName: '小外預設',
+          btnPresets: '預設',
+          btnReset: '重置',
+          selectedHeading: '已選裝備詞條',
+          totalProgressLabel: '總進度',
+          copyList: '複製清單',
+          emptySelected: '在右側表格點擊詞條，或使用上方「大外預設 / 小外預設」。',
+          matrixTitle: '詞條選擇表',
+          matrixRule: '每部位最多 5 條',
+          matrixSingle2Rule: '同部位非外屬僅限 1 項 2/2',
+          matrixHint: '左鍵 +1 · 右鍵 -1',
+          lockColHeader: '鎖定狀態',
+          affixColHeader: '詞條',
+          unitCount: '條',
+          gradBtn: '畢業',
+          gradDoneBtn: '🔒 已畢業',
+          selectAllBtn: '全選',
+          selectNoneBtn: '全不選',
+          gradCount: (n) => `已畢業：${n} / 8`,
+          gradTitleUnlock: '點擊解除鎖定',
+          gradTitleLock: '鎖定此部位',
+          gradTitleNeed5: '需選滿 5 條詞條才可畢業',
+          cellLockedTitle: '此部位已畢業鎖定',
+          cellRestrictedTitle: '同部位已有其他非外屬詞條達 2/2，此項最多 1/1',
+          clearRowTitle: '清空未鎖定部位',
+          presetModalTitle: '預設管理（本地保存）',
+          presetPlaceholder: '輸入預設名稱',
+          saveBtn: '保存',
+          loadBtn: '載入',
+          deleteBtn: '刪除',
+          noPresets: '暫無保存的預設。',
+          defaultPresetName: '詞條方案',
+          exportJson: '複製 JSON',
+          importJson: '匯入 JSON',
+          toastCopied: '已複製到剪貼簿。',
+          toastUnlocked: (slot) => `已解除「${slot}」鎖定。`,
+          toastNeed5: (slot) => `「${slot}」需選滿 5 條詞條才可畢業。`,
+          toastGraduated: (slot) => `「${slot}」已畢業並鎖定。`,
+          toastRowAllNote: (row, notes) => `已盡量填滿「${row}」（${notes.join('，')}）。`,
+          noteSkippedLocked: (n) => `跳過 ${n} 個已畢業部位`,
+          noteCapped: (n) => `${n} 個部位受 5/5 或單一 2/2 限制`,
+          toastClearedKeepLocked: (n) => `已清空未鎖定部位，保留 ${n} 個已畢業部位。`,
+          toastSingle2Warn: (slot) => `「${slot}」已有其他非外屬詞條達 2/2，此項最多 1/1。`,
+          toastSlotFull: (slot) => `「${slot}」已達上限 (5/5)。`,
+          toastLockedWarn: (slot) => `「${slot}」已畢業鎖定，請先解除鎖定。`,
+          toastPresetApplied: (name, kept) => kept > 0 ? `已套用「${name}」（保留 ${kept} 個已畢業部位）。` : `已套用「${name}」。`,
+          toastResetAll: '已清空所有選擇。',
+          toastResetKeepLocked: (n) => `已重置未鎖定部位（保留 ${n} 個已畢業部位）。`,
+          toastSaved: '預設已保存到本地。',
+          toastLoaded: '已載入預設。',
+          toastDeleted: '已刪除預設。',
+          toastImported: '已匯入 JSON。',
+          toastImportError: '無效的 JSON 檔案。',
+        }
+      };
+
+      // Verified Korean Where Winds Meet (연운) slot names + Traditional Chinese labels
       const SLOTS = [
-        { id: 'mainWeapon', label: '主武器' },
-        { id: 'subWeapon',  label: '副武器' },
-        { id: 'ring',       label: '環' },
-        { id: 'pendant',    label: '佩' },
-        { id: 'head',       label: '頭' },
-        { id: 'body',       label: '衣' },
-        { id: 'pants',      label: '褲' },
-        { id: 'hand',       label: '手' },
+        { id: 'mainWeapon', ko: '주무기',   zh: '主武器' },
+        { id: 'subWeapon',  ko: '서브무기', zh: '副武器' },
+        { id: 'ring',       ko: '환',       zh: '環' },
+        { id: 'pendant',    ko: '패',       zh: '佩' },
+        { id: 'head',       ko: '투구',     zh: '頭' },
+        { id: 'body',       ko: '갑옷',     zh: '衣' },
+        { id: 'pants',      ko: '하의',     zh: '褲' },
+        { id: 'hand',       ko: '장갑',     zh: '手' },
       ];
 
-      // exemptFromSingleMax2: true for 大外屬 & 小外屬
+      // Verified Korean Where Winds Meet (연운) affix terminology:
+      // 勁=근력, 勢=기세, 敏=민첩, 精準率=정확률, 會心率=치명타 확률, 會意率=각성 확률, 神力=신력(보스·무술 피해)
       const AFFIX_ROWS = [
-        { id: 'maxPhys',      label: '最大外功',       caps: [2,2,2,2,1,1,1,1], exempt: false },
-        { id: 'minPhys',      label: '最小外功',       caps: [2,2,2,2,1,1,1,1], exempt: false },
-        { id: 'jing',         label: '勁',             caps: [1,1,1,1,1,1,2,2], exempt: false },
-        { id: 'shi',          label: '勢',             caps: [2,2,1,1,1,1,1,1], exempt: false },
-        { id: 'min',          label: '敏',             caps: [2,2,1,1,1,1,1,1], exempt: false },
-        { id: 'precision',    label: '精準率',         caps: [1,1,1,1,2,2,2,2], exempt: false },
-        { id: 'crit',         label: '會心率',         caps: [1,1,1,1,2,2,2,2], exempt: false },
-        { id: 'affinity',     label: '會意率',         caps: [1,1,1,1,2,2,2,2], exempt: false },
-        { id: 'divinePower',  label: '神力',           caps: [1,1,1,1,1,1,1,1], exempt: false },
-        { id: 'maxMainElem',  label: '大無相/大本屬',  caps: [2,2,1,1,1,1,1,1], exempt: false },
-        { id: 'minMainElem',  label: '小無相/小本屬',  caps: [2,2,1,1,1,1,1,1], exempt: false },
-        { id: 'maxOtherElem', label: '大外屬',         caps: [2,2,2,2,2,2,2,2], exempt: true  },
-        { id: 'minOtherElem', label: '小外屬',         caps: [2,2,2,2,2,2,2,2], exempt: true  },
+        { id: 'maxPhys',      ko: '최대 외공',       zh: '最大外功',      caps: [2,2,2,2,1,1,1,1], exempt: false, tipKo: '' },
+        { id: 'minPhys',      ko: '최소 외공',       zh: '最小外功',      caps: [2,2,2,2,1,1,1,1], exempt: false, tipKo: '' },
+        { id: 'jing',         ko: '내공',            zh: '勁',            caps: [1,1,1,1,1,1,2,2], exempt: false, tipKo: '勁 (최소·최대 외공 상승)' },
+        { id: 'shi',          ko: '기세',            zh: '勢',            caps: [2,2,1,1,1,1,1,1], exempt: false, tipKo: '勢 (최대 외공·각성 확률 상승)' },
+        { id: 'min',          ko: '민첩',            zh: '敏',            caps: [2,2,1,1,1,1,1,1], exempt: false, tipKo: '敏 (최소 외공·치명타 확률 상승)' },
+        { id: 'precision',    ko: '정확도',          zh: '精準率',        caps: [1,1,1,1,2,2,2,2], exempt: false, tipKo: '精準率' },
+        { id: 'crit',         ko: '치명타 확률',     zh: '會心率',        caps: [1,1,1,1,2,2,2,2], exempt: false, tipKo: '會心率' },
+        { id: 'affinity',     ko: '각성 확률',       zh: '會意率',        caps: [1,1,1,1,2,2,2,2], exempt: false, tipKo: '會意率' },
+        { id: 'divinePower',  ko: '피증',            zh: '神力',          caps: [1,1,1,1,1,1,1,1], exempt: false, tipKo: '보스/전체/무술 피해 증가 계열 통칭' },
+        { id: 'maxMainElem',  ko: '최대 무상/최대 자속', zh: '大無相/大本屬', caps: [2,2,1,1,1,1,1,1], exempt: false, tipKo: '최대 무상 / 자신 유파 속성 공격' },
+        { id: 'minMainElem',  ko: '최소 무상/최소 자속', zh: '小無相/小本屬', caps: [2,2,1,1,1,1,1,1], exempt: false, tipKo: '최소 무상 / 자신 유파 속성 공격' },
+        { id: 'maxOtherElem', ko: '최대 타속',       zh: '大外屬',        caps: [2,2,2,2,2,2,2,2], exempt: true,  tipKo: '타속 최대 속성 공격 (2/2 제한 제외)' },
+        { id: 'minOtherElem', ko: '최소 타속',       zh: '小外屬',        caps: [2,2,2,2,2,2,2,2], exempt: true,  tipKo: '타속 최소 속성 공격 (2/2 제한 제외)' },
       ];
 
       function createEmptyMatrix() {
@@ -315,7 +443,6 @@
           const src = Array.isArray(input[r.id]) ? input[r.id] : [];
           m[r.id] = r.caps.map((cap, i) => Math.max(0, Math.min(cap, Math.floor(Number(src[i]) || 0))));
         });
-        // Enforce single 2/2 per column among non-exempt rows on load
         for (let col = 0; col < SLOTS.length; col++) {
           let foundMax2 = false;
           for (const r of AFFIX_ROWS) {
@@ -344,13 +471,14 @@
       let state = (() => {
         try {
           const raw = safeGet(STORAGE_KEY) || safeGet('yysls_simple_affix_state_v3');
-          if (!raw) return { matrix: createEmptyMatrix(), locked: createEmptyLocks() };
+          if (!raw) return { lang: 'ko', matrix: createEmptyMatrix(), locked: createEmptyLocks() };
           const parsed = JSON.parse(raw);
           const matrix = normalizeMatrix(parsed.matrix);
           const locked = normalizeLocks(parsed.locked, matrix);
-          return { matrix, locked };
+          const lang = parsed.lang === 'zh' ? 'zh' : 'ko';
+          return { lang, matrix, locked };
         } catch (e) {
-          return { matrix: createEmptyMatrix(), locked: createEmptyLocks() };
+          return { lang: 'ko', matrix: createEmptyMatrix(), locked: createEmptyLocks() };
         }
       })();
 
@@ -365,6 +493,18 @@
 
       function saveState() {
         safeSet(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function T() {
+        return I18N[state.lang] || I18N.ko;
+      }
+
+      function slotName(slot) {
+        return state.lang === 'ko' ? slot.ko : slot.zh;
+      }
+
+      function rowName(row) {
+        return state.lang === 'ko' ? row.ko : row.zh;
       }
 
       function showToast(msg, type = 'info') {
@@ -383,8 +523,9 @@
       }
 
       function copyText(text) {
+        const msg = T().toastCopied;
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast('已複製到剪貼簿。')).catch(() => fallbackCopy(text));
+          navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text));
         } else {
           fallbackCopy(text);
         }
@@ -398,7 +539,7 @@
         ta.select();
         try { document.execCommand('copy'); } catch (e) {}
         ta.remove();
-        showToast('已複製到剪貼簿。');
+        showToast(T().toastCopied);
       }
 
       function escapeHtml(str) {
@@ -409,12 +550,10 @@
         return AFFIX_ROWS.reduce((sum, r) => sum + ((state.matrix[r.id] && state.matrix[r.id][colIdx]) || 0), 0);
       }
 
-      // Check if another non-exempt row in colIdx already has 2/2
       function hasOtherNonExemptAt2(colIdx, excludeRowId) {
         return AFFIX_ROWS.some(r => !r.exempt && r.id !== excludeRowId && (state.matrix[r.id][colIdx] || 0) >= 2);
       }
 
-      // Effective cap for a cell considering the single 2/2 rule
       function getEffectiveCap(row, colIdx) {
         if (row.exempt) return row.caps[colIdx];
         if (row.caps[colIdx] >= 2 && hasOtherNonExemptAt2(colIdx, row.id)) {
@@ -437,61 +576,82 @@
         return { rows, total };
       }
 
+      function applyI18n() {
+        const dict = T();
+        document.documentElement.lang = state.lang === 'ko' ? 'ko' : 'zh-Hant';
+        document.title = `${dict.appTitle} — DIY`;
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (typeof dict[key] === 'string') el.textContent = dict[key];
+        });
+        document.getElementById('presetNameInput').placeholder = dict.presetPlaceholder;
+
+        const koBtn = document.getElementById('langKoBtn');
+        const zhBtn = document.getElementById('langZhBtn');
+        if (state.lang === 'ko') {
+          koBtn.className = 'rounded bg-gold/20 px-2 py-1 font-semibold text-gold transition';
+          zhBtn.className = 'rounded px-2 py-1 font-medium text-muted hover:text-slate-200 transition';
+        } else {
+          zhBtn.className = 'rounded bg-gold/20 px-2 py-1 font-semibold text-gold transition';
+          koBtn.className = 'rounded px-2 py-1 font-medium text-muted hover:text-slate-200 transition';
+        }
+      }
+
       function renderAll() {
+        applyI18n();
+        const dict = T();
         const { rows, total } = getAggregatedCounts();
         const graduatedCount = state.locked.filter(Boolean).length;
 
         // Left summary header & progress bar
-        document.getElementById('totalSelectedBadge').textContent = `${total} 條`;
+        document.getElementById('totalSelectedBadge').textContent = `${total} ${dict.unitCount}`;
         document.getElementById('totalProgressText').textContent = `${total} / 40`;
         document.getElementById('totalProgressBar').style.width = `${Math.min(100, (total / 40) * 100)}%`;
-        document.getElementById('graduatedCountText').textContent = `已畢業：${graduatedCount} / 8`;
+        document.getElementById('graduatedCountText').textContent = dict.gradCount(graduatedCount);
 
-        // Left summary list (affix name + count only)
+        // Left summary list
         const listEl = document.getElementById('selectedAffixList');
         if (rows.length === 0) {
-          listEl.innerHTML = `<div class="rounded border border-dashed border-line bg-card/40 px-3 py-6 text-center text-xs leading-relaxed text-faint">在右側表格點擊詞條，或使用上方「大外預設 / 小外預設」。</div>`;
+          listEl.innerHTML = `<div class="rounded border border-dashed border-line bg-card/40 px-3 py-6 text-center text-xs leading-relaxed text-faint">${dict.emptySelected}</div>`;
         } else {
           listEl.innerHTML = rows.map(({ row, count }) => {
             const activeSlots = SLOTS
               .map((s, idx) => ({ s, cnt: state.matrix[row.id][idx] || 0, locked: state.locked[idx] }))
               .filter(x => x.cnt > 0)
-              .map(x => `${x.s.label}${x.cnt > 1 ? x.cnt : ''}${x.locked ? '🔒' : ''}`)
+              .map(x => `${slotName(x.s)}${x.cnt > 1 ? x.cnt : ''}${x.locked ? '🔒' : ''}`)
               .join(' · ');
 
             return `
               <div class="flex items-center justify-between gap-2 rounded-md border border-lineSoft bg-card/90 px-3 py-2 transition hover:border-line">
                 <div class="min-w-0">
-                  <div class="truncate text-[13px] font-medium text-slate-100">${row.label}</div>
+                  <div class="truncate text-[13px] font-medium text-slate-100">${rowName(row)}</div>
                   <div class="mt-0.5 truncate text-[10px] text-muted">${activeSlots}</div>
                 </div>
                 <div class="flex shrink-0 items-center gap-2">
                   <span class="rounded bg-gold/15 px-2 py-0.5 font-mono text-xs font-bold text-gold tabular-nums">× ${count}</span>
-                  <button type="button" data-clear-affix="${row.id}" class="rounded px-1 text-sm leading-none text-faint transition hover:bg-panel hover:text-rose-300" title="清空未鎖定部位">×</button>
+                  <button type="button" data-clear-affix="${row.id}" class="rounded px-1 text-sm leading-none text-faint transition hover:bg-panel hover:text-rose-300" title="${dict.clearRowTitle}">×</button>
                 </div>
               </div>
             `;
           }).join('');
         }
 
-        // Top Graduate Row (above column headers)
+        // Top Graduate Row
         const gradHtml = [
-          `<th class="sticky-col w-52 px-3 py-2 text-left text-[10px] font-medium text-faint">鎖定狀態</th>`,
+          `<th class="sticky-col w-56 px-3 py-2 text-left text-[10px] font-medium text-faint">${dict.lockColHeader}</th>`,
           ...SLOTS.map((slot, idx) => {
             const used = getSlotUsed(idx);
             const isLocked = Boolean(state.locked[idx]);
             const canGrad = used === 5;
             let btnClass = '';
-            let btnLabel = '畢業';
+            let btnLabel = dict.gradBtn;
             if (isLocked) {
               btnClass = 'border-emerald-400/70 bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 shadow-[0_0_8px_rgba(52,211,153,0.18)]';
-              btnLabel = '🔒 已畢業';
+              btnLabel = dict.gradDoneBtn;
             } else if (canGrad) {
               btnClass = 'border-gold/70 bg-gold/15 text-gold hover:bg-gold/25';
-              btnLabel = '畢業';
             } else {
               btnClass = 'border-lineSoft bg-panel text-faint cursor-not-allowed opacity-55';
-              btnLabel = '畢業';
             }
             return `
               <th class="px-1 py-2 text-center ${isLocked ? 'col-locked-header' : ''}">
@@ -499,8 +659,8 @@
                   type="button"
                   data-graduate="${idx}"
                   ${(!isLocked && !canGrad) ? 'disabled' : ''}
-                  title="${isLocked ? '點擊解除鎖定' : (canGrad ? '鎖定此部位' : '需選滿 5 條詞條才可畢業')}"
-                  class="w-full rounded border px-1 py-1 text-[10px] font-semibold transition ${btnClass}"
+                  title="${isLocked ? dict.gradTitleUnlock : (canGrad ? dict.gradTitleLock : dict.gradTitleNeed5)}"
+                  class="w-full rounded border px-1 py-1 text-[10px] font-semibold whitespace-nowrap transition ${btnClass}"
                 >${btnLabel}</button>
               </th>
             `;
@@ -510,14 +670,14 @@
 
         // Column Header Row
         const headerHtml = [
-          `<th class="sticky-col w-52 px-3 py-2.5 text-left text-[11px] font-semibold text-muted">詞條</th>`,
+          `<th class="sticky-col w-56 px-3 py-2.5 text-left text-[11px] font-semibold text-muted">${dict.affixColHeader}</th>`,
           ...SLOTS.map((slot, idx) => {
             const used = getSlotUsed(idx);
             const isFull = used >= 5;
             const isLocked = Boolean(state.locked[idx]);
             return `
               <th class="px-1.5 py-2.5 text-center ${isLocked ? 'col-locked-header' : ''}">
-                <div class="text-xs font-semibold whitespace-nowrap ${isLocked ? 'text-emerald-300' : (isFull ? 'text-gold' : 'text-slate-100')}">${slot.label}</div>
+                <div class="text-xs font-semibold whitespace-nowrap ${isLocked ? 'text-emerald-300' : (isFull ? 'text-gold' : 'text-slate-100')}">${slotName(slot)}</div>
                 <div class="mt-0.5 font-mono text-[10px] tabular-nums ${isLocked ? 'font-bold text-emerald-300' : (isFull ? 'font-bold text-gold' : used > 0 ? 'text-gold/80' : 'text-faint')}">${used}/5</div>
               </th>
             `;
@@ -550,8 +710,6 @@
 
             if (isLocked) cls += ' col-locked-cell';
 
-            const displayMax = `${cur}/${effCap}`;
-
             return `
               <td class="px-1 py-1">
                 <button
@@ -559,29 +717,31 @@
                   data-affix="${row.id}"
                   data-col="${colIdx}"
                   ${isLocked ? 'disabled' : ''}
-                  title="${isLocked ? '此部位已畢業鎖定' : (restrictedByOther2 ? '同部位已有其他非外屬詞條達 2/2，此項最多 1/2' : '')}"
+                  title="${isLocked ? dict.cellLockedTitle : (restrictedByOther2 ? dict.cellRestrictedTitle : '')}"
                   class="matrix-cell flex h-9 w-full items-center justify-center rounded border font-mono text-xs font-medium tabular-nums ${cls}"
-                >${displayMax}</button>
+                >${cur}/${effCap}</button>
               </td>
             `;
           }).join('');
+
+          const labelTitle = state.lang === 'ko' && row.tipKo ? ` title="${row.tipKo}"` : '';
 
           return `
             <tr class="hover:bg-white/[0.015]">
               <td class="sticky-col px-3 py-1.5">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="whitespace-nowrap text-xs font-medium ${row.exempt ? 'text-sky-200' : 'text-slate-200'}">${row.label}</span>
+                  <span${labelTitle} class="whitespace-nowrap text-xs font-medium ${row.exempt ? 'text-sky-200' : 'text-slate-200'}">${rowName(row)}</span>
                   <div class="flex shrink-0 items-center gap-1">
                     <button
                       type="button"
                       data-select-all="${row.id}"
-                      class="rounded border px-1.5 py-0.5 text-[10px] font-medium transition ${isAllMax ? 'border-gold/70 bg-gold/20 text-gold' : 'border-line bg-card text-muted hover:border-gold/50 hover:text-gold'}"
-                    >全選</button>
+                      class="rounded border px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap transition ${isAllMax ? 'border-gold/70 bg-gold/20 text-gold' : 'border-line bg-card text-muted hover:border-gold/50 hover:text-gold'}"
+                    >${dict.selectAllBtn}</button>
                     <button
                       type="button"
                       data-select-none="${row.id}"
-                      class="rounded border px-1.5 py-0.5 text-[10px] font-medium transition ${isEmpty ? 'border-lineSoft bg-panel text-faint' : 'border-line bg-card text-muted hover:border-rose-400/50 hover:text-rose-300'}"
-                    >全不選</button>
+                      class="rounded border px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap transition ${isEmpty ? 'border-lineSoft bg-panel text-faint' : 'border-line bg-card text-muted hover:border-rose-400/50 hover:text-rose-300'}"
+                    >${dict.selectNoneBtn}</button>
                   </div>
                 </div>
               </td>
@@ -592,32 +752,47 @@
         document.getElementById('matrixBody').innerHTML = bodyHtml;
       }
 
+      // Language Toggle
+      document.getElementById('langKoBtn').addEventListener('click', () => {
+        state.lang = 'ko';
+        saveState();
+        renderAll();
+      });
+      document.getElementById('langZhBtn').addEventListener('click', () => {
+        state.lang = 'zh';
+        saveState();
+        renderAll();
+      });
+
       // Graduate Row Clicks
       document.getElementById('matrixGraduateRow').addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-graduate]');
         if (!btn) return;
+        const dict = T();
         const col = Number(btn.getAttribute('data-graduate'));
         if (state.locked[col]) {
           state.locked[col] = false;
           saveState();
           renderAll();
-          showToast(`已解除「${SLOTS[col].label}」鎖定。`);
+          showToast(dict.toastUnlocked(slotName(SLOTS[col])));
         } else {
           if (getSlotUsed(col) !== 5) {
-            showToast(`「${SLOTS[col].label}」需選滿 5 條詞條才可畢業。`, 'warn');
+            showToast(dict.toastNeed5(slotName(SLOTS[col])), 'warn');
             return;
           }
           state.locked[col] = true;
           saveState();
           renderAll();
-          showToast(`「${SLOTS[col].label}」已畢業並鎖定。`, 'ok');
+          showToast(dict.toastGraduated(slotName(SLOTS[col])), 'ok');
         }
       });
 
-      // Matrix Event Delegation (cell click, 全選, 全不選)
+      // Matrix Event Delegation
       const matrixBody = document.getElementById('matrixBody');
       matrixBody.addEventListener('click', (e) => {
-        // Row 全選
+        const dict = T();
+
+        // Row Select All
         const allBtn = e.target.closest('button[data-select-all]');
         if (allBtn) {
           const affixId = allBtn.getAttribute('data-select-all');
@@ -641,14 +816,14 @@
           renderAll();
           if (skippedLocked > 0 || cappedCount > 0) {
             const notes = [];
-            if (skippedLocked > 0) notes.push(`跳過 ${skippedLocked} 個已畢業部位`);
-            if (cappedCount > 0) notes.push(`${cappedCount} 個部位受 5/5 或單一 2/2 限制`);
-            showToast(`已盡量填滿「${row.label}」（${notes.join('，')}）。`, 'warn');
+            if (skippedLocked > 0) notes.push(dict.noteSkippedLocked(skippedLocked));
+            if (cappedCount > 0) notes.push(dict.noteCapped(cappedCount));
+            showToast(dict.toastRowAllNote(rowName(row), notes), 'warn');
           }
           return;
         }
 
-        // Row 全不選
+        // Row Select None
         const noneBtn = e.target.closest('button[data-select-none]');
         if (noneBtn) {
           const affixId = noneBtn.getAttribute('data-select-none');
@@ -662,13 +837,11 @@
           }
           saveState();
           renderAll();
-          if (skippedLocked > 0) {
-            showToast(`已清空未鎖定部位，保留 ${skippedLocked} 個已畢業部位。`, 'warn');
-          }
+          if (skippedLocked > 0) showToast(dict.toastClearedKeepLocked(skippedLocked), 'warn');
           return;
         }
 
-        // Single cell left-click (+1, respects single 2/2 rule & wraps to 0)
+        // Single cell left-click
         const btn = e.target.closest('button[data-affix]');
         if (!btn) return;
         const affixId = btn.getAttribute('data-affix');
@@ -684,11 +857,10 @@
         if (cur >= row.caps[col]) {
           state.matrix[affixId][col] = 0;
         } else if (cur >= effCap) {
-          // Blocked by single 2/2 rule among non-exempt rows
-          showToast(`「${SLOTS[col].label}」已有其他非外屬詞條達 2/2，此項最多 1/2。`, 'warn');
+          showToast(dict.toastSingle2Warn(slotName(SLOTS[col])), 'warn');
           state.matrix[affixId][col] = 0;
         } else if (used >= 5) {
-          showToast(`「${SLOTS[col].label}」已達上限 (5/5)。`, 'warn');
+          showToast(dict.toastSlotFull(slotName(SLOTS[col])), 'warn');
           return;
         } else {
           state.matrix[affixId][col] = cur + 1;
@@ -705,7 +877,7 @@
         const affixId = btn.getAttribute('data-affix');
         const col = Number(btn.getAttribute('data-col'));
         if (state.locked[col]) {
-          showToast(`「${SLOTS[col].label}」已畢業鎖定，請先解除鎖定。`, 'warn');
+          showToast(T().toastLockedWarn(slotName(SLOTS[col])), 'warn');
           return;
         }
         const cur = state.matrix[affixId][col] || 0;
@@ -716,7 +888,7 @@
         }
       });
 
-      // Apply preset matrix while respecting already-locked (已畢業) columns
+      // Quick presets
       function applyQuickPreset(presetName, targetMatrix) {
         let skippedLocked = 0;
         for (let col = 0; col < SLOTS.length; col++) {
@@ -730,34 +902,28 @@
         }
         saveState();
         renderAll();
-        if (skippedLocked > 0) {
-          showToast(`已套用「${presetName}」（保留 ${skippedLocked} 個已畢業部位）。`, 'ok');
-        } else {
-          showToast(`已套用「${presetName}」。`, 'ok');
-        }
+        showToast(T().toastPresetApplied(presetName, skippedLocked), 'ok');
       }
 
-      // 大外預設: 12 條最大外功 + 10 條勁 (褲/手 2/2) + 8 條勢 + 神力 1,3,4,7,8
       document.getElementById('btnPresetMaxPhys').addEventListener('click', () => {
         const m = createEmptyMatrix();
         m.maxPhys     = [2,2,2,2,1,1,1,1]; // 12
-        m.jing        = [1,1,1,1,1,1,2,2]; // 10 (褲/手滿)
+        m.jing        = [1,1,1,1,1,1,2,2]; // 10 (pants & hand 2/2)
         m.shi         = [1,1,1,1,1,1,1,1]; // 8
         m.divinePower = [1,0,1,1,0,0,1,1]; // cols 1,3,4,7,8
-        applyQuickPreset('大外預設', m);
+        applyQuickPreset(T().presetMaxName, m);
       });
 
-      // 小外預設: 12 條最小外功 + 8 條敏 + 8 條大無相/大本屬 + 神力 1,3,4,7,8
       document.getElementById('btnPresetMinPhys').addEventListener('click', () => {
         const m = createEmptyMatrix();
         m.minPhys     = [2,2,2,2,1,1,1,1]; // 12
         m.min         = [1,1,1,1,1,1,1,1]; // 8
         m.maxMainElem = [1,1,1,1,1,1,1,1]; // 8
         m.divinePower = [1,0,1,1,0,0,1,1]; // cols 1,3,4,7,8
-        applyQuickPreset('小外預設', m);
+        applyQuickPreset(T().presetMinName, m);
       });
 
-      // Clear single affix row from left summary list (respects locked columns)
+      // Clear single row from left panel
       document.getElementById('selectedAffixList').addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-clear-affix]');
         if (!btn) return;
@@ -772,10 +938,10 @@
         }
         saveState();
         renderAll();
-        if (skipped > 0) showToast(`已清空未鎖定部位，保留 ${skipped} 個已畢業部位。`, 'warn');
+        if (skipped > 0) showToast(T().toastClearedKeepLocked(skipped), 'warn');
       });
 
-      // Reset (keeps locked columns safe)
+      // Reset
       document.getElementById('btnReset').addEventListener('click', () => {
         let skipped = 0;
         for (let col = 0; col < SLOTS.length; col++) {
@@ -788,22 +954,23 @@
         saveState();
         renderAll();
         if (skipped > 0) {
-          showToast(`已重置未鎖定部位（保留 ${skipped} 個已畢業部位）。`, 'warn');
+          showToast(T().toastResetKeepLocked(skipped), 'warn');
         } else {
-          showToast('已清空所有選擇。');
+          showToast(T().toastResetAll);
         }
       });
 
       // Copy Summary List
       document.getElementById('btnCopyList').addEventListener('click', () => {
+        const dict = T();
         const { rows, total } = getAggregatedCounts();
         if (rows.length === 0) {
-          copyText('已選裝備詞條: 0 條');
+          copyText(`${dict.selectedHeading}: 0 ${dict.unitCount}`);
           return;
         }
         const lines = [
-          `已選裝備詞條 (${total} 條)`,
-          ...rows.map(({ row, count }) => `${row.label} × ${count}`)
+          `${dict.selectedHeading} (${total} ${dict.unitCount})`,
+          ...rows.map(({ row, count }) => `${rowName(row)} × ${count}`)
         ];
         copyText(lines.join('\n'));
       });
@@ -811,9 +978,10 @@
       // Local Preset Modal
       const presetModal = document.getElementById('presetModal');
       function renderPresets() {
+        const dict = T();
         const list = document.getElementById('presetList');
         if (!presets.length) {
-          list.innerHTML = `<div class="rounded border border-dashed border-line bg-card/40 px-3 py-4 text-center text-[11px] text-faint">暫無保存的預設。</div>`;
+          list.innerHTML = `<div class="rounded border border-dashed border-line bg-card/40 px-3 py-4 text-center text-[11px] text-faint">${dict.noPresets}</div>`;
           return;
         }
         list.innerHTML = presets.map((p, idx) => {
@@ -822,11 +990,11 @@
             <div class="flex items-center justify-between gap-2 rounded border border-lineSoft bg-card px-2.5 py-2">
               <div class="min-w-0">
                 <div class="truncate font-medium text-slate-100">${escapeHtml(p.name)}</div>
-                <div class="text-[10px] text-muted tabular-nums">${count} / 40 條</div>
+                <div class="text-[10px] text-muted tabular-nums">${count} / 40 ${dict.unitCount}</div>
               </div>
               <div class="flex shrink-0 items-center gap-1.5">
-                <button type="button" data-load-preset="${idx}" class="rounded border border-gold/40 bg-gold/10 px-2 py-1 text-[10px] font-medium text-gold hover:bg-gold/20">載入</button>
-                <button type="button" data-del-preset="${idx}" class="rounded border border-line px-2 py-1 text-[10px] text-muted hover:border-rose-400/50 hover:text-rose-300">刪除</button>
+                <button type="button" data-load-preset="${idx}" class="rounded border border-gold/40 bg-gold/10 px-2 py-1 text-[10px] font-medium text-gold hover:bg-gold/20">${dict.loadBtn}</button>
+                <button type="button" data-del-preset="${idx}" class="rounded border border-line px-2 py-1 text-[10px] text-muted hover:border-rose-400/50 hover:text-rose-300">${dict.deleteBtn}</button>
               </div>
             </div>
           `;
@@ -846,8 +1014,9 @@
       presetModal.addEventListener('click', (e) => { if (e.target === presetModal) closePresetModal(); });
 
       document.getElementById('btnSavePreset').addEventListener('click', () => {
+        const dict = T();
         const inp = document.getElementById('presetNameInput');
-        const name = inp.value.trim() || `詞條方案 ${new Date().toLocaleDateString()}`;
+        const name = inp.value.trim() || `${dict.defaultPresetName} ${new Date().toLocaleDateString()}`;
         presets.unshift({
           name,
           savedAt: Date.now(),
@@ -857,10 +1026,11 @@
         safeSet(PRESETS_KEY, JSON.stringify(presets));
         inp.value = '';
         renderPresets();
-        showToast('預設已保存到本地。');
+        showToast(dict.toastSaved);
       });
 
       document.getElementById('presetList').addEventListener('click', (e) => {
+        const dict = T();
         const loadBtn = e.target.closest('button[data-load-preset]');
         if (loadBtn) {
           const item = presets[Number(loadBtn.getAttribute('data-load-preset'))];
@@ -870,7 +1040,7 @@
             saveState();
             renderAll();
             closePresetModal();
-            showToast('已載入預設。');
+            showToast(dict.toastLoaded);
           }
           return;
         }
@@ -879,7 +1049,7 @@
           presets.splice(Number(delBtn.getAttribute('data-del-preset')), 1);
           safeSet(PRESETS_KEY, JSON.stringify(presets));
           renderPresets();
-          showToast('已刪除預設。');
+          showToast(dict.toastDeleted);
         }
       });
 
@@ -901,9 +1071,9 @@
             saveState();
             renderAll();
             closePresetModal();
-            showToast('已匯入 JSON。');
+            showToast(T().toastImported);
           } catch (err) {
-            showToast('無效的 JSON 檔案。', 'warn');
+            showToast(T().toastImportError, 'warn');
           }
         };
         reader.readAsText(file);
