@@ -110,6 +110,13 @@
       background-color: rgba(251, 191, 36, 0.15) !important;
       border-color: rgba(251, 191, 36, 0.95) !important;
     }
+    .col-full-disabled {
+      opacity: 0.34;
+      background-color: #10141c !important;
+      border-color: #1e2432 !important;
+      color: #535d70 !important;
+      cursor: not-allowed !important;
+    }
     .target-input::-webkit-outer-spin-button,
     .target-input::-webkit-inner-spin-button {
       -webkit-appearance: none;
@@ -368,8 +375,12 @@
           affixColHeader: '옵션',
           targetColLabel: '목표',
           targetTitle: '클릭해 입력 · 마우스 휠로 증감',
-          targetShort: (n) => `-${n}`,
+          targetShort: (n) => `${n}개 부족`,
           targetMet: '달성',
+          summarySimpleHeading: '선택된 옵션 집계',
+          summaryTargetHeading: '목표 달성 현황',
+          summarySimpleEmpty: '선택된 옵션이 없습니다.',
+          summaryTargetEmpty: '설정된 목표 개수가 없습니다.',
           tabDblClickTitle: '더블클릭해 이름 변경',
           unitCount: '개',
           gradBtn: '졸업',
@@ -447,6 +458,10 @@
           targetTitle: '點擊輸入 · 滾輪上下調整',
           targetShort: (n) => `缺${n}`,
           targetMet: '已達',
+          summarySimpleHeading: '已選詞條統計',
+          summaryTargetHeading: '期望達成進度',
+          summarySimpleEmpty: '尚未選擇任何詞條。',
+          summaryTargetEmpty: '尚未設定任何期望數量。',
           tabDblClickTitle: '雙擊修改名稱',
           unitCount: '條',
           gradBtn: '畢業',
@@ -842,42 +857,76 @@
         document.getElementById('totalProgressBar').style.width = `${Math.min(100, (total / 40) * 100)}%`;
         document.getElementById('graduatedCountText').textContent = dict.gradCount(graduatedCount);
 
-        // Left summary list
+        // Left summary list split into two windows:
+        // Top = Pure selected affix counts (without target system)
+        // Bottom = Target / Expected system progress window
         const listEl = document.getElementById('selectedAffixList');
-        if (rows.length === 0) {
-          listEl.innerHTML = `<div class="rounded border border-dashed border-line bg-card/40 px-3 py-6 text-center text-xs leading-relaxed text-faint">${dict.emptySelected}</div>`;
-        } else {
-          listEl.innerHTML = rows.map(({ row, count, target }) => {
-            const activeSlots = SLOTS
-              .map((s, idx) => ({ s, cnt: page.matrix[row.id][idx] || 0, locked: page.locked[idx] }))
-              .filter(x => x.cnt > 0)
-              .map(x => `${slotName(x.s)}${x.cnt > 1 ? x.cnt : ''}${x.locked ? '🔒' : ''}`)
-              .join(' · ');
-            const needMore = target > count;
-            const targetBadge = target > 0
-              ? (needMore
-                ? `<span class="rounded border border-amber-400/40 bg-amber-400/12 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-300 tabular-nums">${dict.targetShort(target - count)}</span>`
-                : `<span class="rounded border border-emerald-400/35 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">${dict.targetMet}</span>`)
-              : '';
-            const countDisplay = target > 0 ? `${count}/${target}` : `× ${count}`;
+        const selectedOnlyRows = rows.filter(x => x.count > 0);
+        const targetRows = rows.filter(x => x.target > 0);
 
-            return `
-              <div class="flex items-center justify-between gap-2 rounded-md border ${needMore ? 'border-amber-400/35 bg-amber-400/[0.04]' : 'border-lineSoft bg-card/90'} px-3 py-2 transition hover:border-line">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <span class="truncate text-[13px] font-medium text-slate-100">${rowName(row)}</span>
-                    ${targetBadge}
-                  </div>
-                  <div class="mt-0.5 truncate text-[10px] text-muted">${activeSlots || (target > 0 ? `${dict.targetColLabel}: ${target}` : '')}</div>
-                </div>
-                <div class="flex shrink-0 items-center gap-1.5">
-                  <span class="rounded bg-gold/15 px-2 py-0.5 font-mono text-xs font-bold text-gold tabular-nums">${countDisplay}</span>
-                  <button type="button" data-clear-affix="${row.id}" class="rounded px-1 text-sm leading-none text-faint transition hover:bg-panel hover:text-rose-300" title="${dict.clearRowTitle}">×</button>
-                </div>
+        const renderSimpleCard = ({ row, count }) => {
+          const activeSlots = SLOTS
+            .map((s, idx) => ({ s, cnt: page.matrix[row.id][idx] || 0, locked: page.locked[idx] }))
+            .filter(x => x.cnt > 0)
+            .map(x => `${slotName(x.s)}${x.cnt > 1 ? x.cnt : ''}${x.locked ? '🔒' : ''}`)
+            .join(' · ');
+
+          return `
+            <div class="flex items-center justify-between gap-2 rounded-md border border-lineSoft bg-card/90 px-2.5 py-2 transition hover:border-line">
+              <div class="min-w-0">
+                <div class="truncate text-[12px] font-medium text-slate-100">${rowName(row)}</div>
+                <div class="mt-0.5 truncate text-[10px] text-muted">${activeSlots}</div>
               </div>
-            `;
-          }).join('');
-        }
+              <div class="flex shrink-0 items-center gap-1">
+                <span class="rounded bg-gold/15 px-1.5 py-0.5 font-mono text-[11px] font-bold text-gold tabular-nums">× ${count}</span>
+                <button type="button" data-clear-affix="${row.id}" class="rounded px-1 text-sm leading-none text-faint transition hover:bg-panel hover:text-rose-300" title="${dict.clearRowTitle}">×</button>
+              </div>
+            </div>
+          `;
+        };
+
+        const renderTargetCard = ({ row, count, target }) => {
+          const needMore = target > count;
+          const badge = needMore
+            ? `<span class="shrink-0 rounded border border-amber-400/40 bg-amber-400/12 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300 tabular-nums">${dict.targetShort(target - count)}</span>`
+            : `<span class="shrink-0 rounded border border-emerald-400/35 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">${dict.targetMet}</span>`;
+
+          return `
+            <div class="flex items-center justify-between gap-2 rounded-md border ${needMore ? 'border-amber-400/35 bg-amber-400/[0.05]' : 'border-emerald-400/25 bg-emerald-500/[0.04]'} px-2.5 py-2">
+              <div class="flex min-w-0 items-center gap-1.5">
+                <span class="truncate text-[12px] font-medium text-slate-100">${rowName(row)}</span>
+                ${badge}
+              </div>
+              <span class="shrink-0 rounded bg-gold/15 px-1.5 py-0.5 font-mono text-[11px] font-bold text-gold tabular-nums">${count}/${target}</span>
+            </div>
+          `;
+        };
+
+        const simpleSection = `
+          <div class="rounded-md border border-lineSoft bg-[#131720] p-2">
+            <div class="mb-1.5 flex items-center justify-between px-0.5">
+              <span class="text-[11px] font-semibold text-slate-200">${dict.summarySimpleHeading}</span>
+              <span class="font-mono text-[10px] text-gold tabular-nums">${selectedOnlyRows.length}</span>
+            </div>
+            <div class="space-y-1.5">
+              ${selectedOnlyRows.length ? selectedOnlyRows.map(renderSimpleCard).join('') : `<div class="rounded border border-dashed border-lineSoft px-2 py-3 text-center text-[10px] text-faint">${dict.summarySimpleEmpty}</div>`}
+            </div>
+          </div>
+        `;
+
+        const targetSection = `
+          <div class="mt-2.5 rounded-md border border-amber-400/25 bg-[#161922] p-2">
+            <div class="mb-1.5 flex items-center justify-between px-0.5">
+              <span class="text-[11px] font-semibold text-amber-300">${dict.summaryTargetHeading}</span>
+              <span class="font-mono text-[10px] text-amber-200/80 tabular-nums">${targetRows.length}</span>
+            </div>
+            <div class="space-y-1.5">
+              ${targetRows.length ? targetRows.map(renderTargetCard).join('') : `<div class="rounded border border-dashed border-lineSoft px-2 py-3 text-center text-[10px] text-faint">${dict.summaryTargetEmpty}</div>`}
+            </div>
+          </div>
+        `;
+
+        listEl.innerHTML = simpleSection + targetSection;
 
         // Top Graduate Row
         const gradHtml = [
@@ -932,11 +981,15 @@
         const bodyHtml = AFFIX_ROWS.map(row => {
           const arr = page.matrix[row.id];
           const rowSum = arr.reduce((a, c) => a + (c || 0), 0);
-          const rowMaxRaw = row.caps.reduce((a, c) => a + c, 0);
           const rowMaxEff = row.caps.reduce((a, cap, col) => a + getEffectiveCap(page, row, col), 0);
           const isAllMax = rowSum >= rowMaxEff && rowMaxEff > 0;
           const isEmpty = rowSum === 0;
-          const targetVal = Number((page.targets && page.targets[row.id]) || 0);
+          // Target obeys the same effective max cap (single 2/2 rule)
+          const rawTarget = Number((page.targets && page.targets[row.id]) || 0);
+          const targetVal = Math.min(rawTarget, rowMaxEff);
+          if (rawTarget > rowMaxEff && page.targets) {
+            page.targets[row.id] = targetVal;
+          }
           const needsMore = targetVal > rowSum;
 
           const cells = row.caps.map((cap, colIdx) => {
@@ -945,6 +998,7 @@
             const effCap = getEffectiveCap(page, row, colIdx);
             const slotUsed = getSlotUsed(page, colIdx);
             const restrictedByOther2 = !row.exempt && cap >= 2 && effCap === 1;
+            const isBlockedByFullCol = !isLocked && cur === 0 && slotUsed >= 5;
             const canPickMore = !isLocked && cur < effCap && slotUsed < 5;
 
             let cls = '';
@@ -956,8 +1010,13 @@
               cls = 'bg-cell border-line text-slate-300 hover:bg-cellHover hover:border-slate-500';
             }
 
-            if (needsMore && canPickMore) cls += ' matrix-cell-needed';
+            if (isBlockedByFullCol) cls += ' col-full-disabled';
+            else if (needsMore && canPickMore) cls += ' matrix-cell-needed';
             if (isLocked) cls += ' col-locked-cell';
+
+            const cellTitle = isLocked
+              ? dict.cellLockedTitle
+              : (isBlockedByFullCol ? dict.toastSlotFull(slotName(SLOTS[colIdx])) : (restrictedByOther2 ? dict.cellRestrictedTitle : ''));
 
             return `
               <td class="px-1 py-1">
@@ -965,8 +1024,8 @@
                   type="button"
                   data-affix="${row.id}"
                   data-col="${colIdx}"
-                  ${isLocked ? 'disabled' : ''}
-                  title="${isLocked ? dict.cellLockedTitle : (restrictedByOther2 ? dict.cellRestrictedTitle : '')}"
+                  ${(isLocked || isBlockedByFullCol) ? 'disabled' : ''}
+                  title="${cellTitle}"
                   class="matrix-cell flex h-9 w-full items-center justify-center rounded border font-mono text-xs font-medium tabular-nums ${cls}"
                 >${cur}/${effCap}</button>
               </td>
@@ -993,7 +1052,7 @@
                       <input
                         type="number"
                         min="0"
-                        max="${rowMaxRaw}"
+                        max="${rowMaxEff}"
                         value="${targetVal}"
                         data-target-input="${row.id}"
                         class="target-input h-6 w-7 bg-transparent text-center font-mono text-[11px] font-semibold tabular-nums outline-none ${needsMore ? 'text-amber-300' : (targetVal > 0 ? 'text-emerald-300' : 'text-slate-300')}"
@@ -1142,8 +1201,8 @@
         if (!page.targets) page.targets = createEmptyTargets();
         const row = AFFIX_ROWS.find(r => r.id === affixId);
         if (!row) return;
-        const maxPossible = row.caps.reduce((a, c) => a + c, 0);
-        const clamped = Math.max(0, Math.min(maxPossible, Math.floor(Number(nextVal) || 0)));
+        const maxEff = row.caps.reduce((a, cap, col) => a + getEffectiveCap(page, row, col), 0);
+        const clamped = Math.max(0, Math.min(maxEff, Math.floor(Number(nextVal) || 0)));
         page.targets[affixId] = clamped;
         saveState();
         renderAll();
