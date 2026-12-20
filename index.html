@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>裝備詞條統計表 — 本地 DIY 面板</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0b0e14',
+            panel: '#12161f',
+            card: '#171c27',
+            cell: '#1e2432',
+            cellHover: '#283042',
+            line: '#283040',
+            lineSoft: '#202634',
+            gold: {
+              DEFAULT: '#e0b861',
+              dim: '#b38f44',
+            },
+            emerald: {
+              accent: '#34d399',
+            },
+            muted: '#8c96a8',
+            faint: '#535d70',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['Inter', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    html, body {
+      background-color: #0b0e14;
+      color: #e6eaf2;
+      font-family: "Noto Sans TC", Inter, system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    body {
+      background-image:
+        radial-gradient(ellipse 75% 40% at 50% -10%, rgba(224, 184, 97, 0.07), transparent 65%);
+      min-height: 100vh;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #10141c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2c3547;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3d485e;
+    }
+    .matrix-cell {
+      user-select: none;
+      transition: background-color 110ms ease, border-color 110ms ease, color 110ms ease, transform 70ms ease, opacity 120ms ease;
+    }
+    .matrix-cell:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .matrix-cell-active {
+      background: linear-gradient(180deg, rgba(224, 184, 97, 0.22) 0%, rgba(179, 143, 68, 0.14) 100%);
+      border-color: rgba(224, 184, 97, 0.65) !important;
+      color: #f3d68f;
+      box-shadow: 0 0 0 1px rgba(224, 184, 97, 0.15) inset;
+    }
+    .matrix-cell-full {
+      background: linear-gradient(180deg, rgba(224, 184, 97, 0.34) 0%, rgba(179, 143, 68, 0.22) 100%);
+      border-color: rgba(224, 184, 97, 0.92) !important;
+      color: #fff2c6;
+      box-shadow: 0 0 10px rgba(224, 184, 97, 0.18);
+    }
+    .col-locked-cell {
+      opacity: 0.72;
+      cursor: not-allowed !important;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 6px,
+        rgba(52, 211, 153, 0.05) 6px,
+        rgba(52, 211, 153, 0.05) 12px
+      );
+    }
+    .col-locked-header {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0.04) 100%);
+    }
+    .toast-enter {
+      animation: toastIn 180ms ease-out forwards;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .modal-backdrop {
+      background: rgba(5, 7, 11, 0.72);
+      backdrop-filter: blur(4px);
+    }
+    @media (max-width: 640px) {
+      .sticky-col {
+        position: sticky;
+        left: 0;
+        z-index: 10;
+        background-color: #12161f;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold/30 selection:text-gold">
+
+  <!-- Header with Quick Presets (大外預設 / 小外預設) -->
+  <header class="sticky top-0 z-30 border-b border-line bg-obsidian/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-7 w-7 items-center justify-center rounded border border-gold/50 bg-gold/10 text-gold">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+          </svg>
+        </div>
+        <h1 class="text-sm font-bold tracking-wide text-gold sm:text-base">裝備詞條統計表</h1>
+        <span class="hidden rounded border border-line bg-card px-1.5 py-0.5 text-[10px] text-muted sm:inline">本地保存</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- Quick Build Presets -->
+        <button id="btnPresetMaxPhys" type="button" class="flex items-center gap-1 rounded border border-gold/45 bg-gold/12 px-2.5 py-1.5 text-xs font-semibold text-gold transition hover:bg-gold/25">
+          <span>大外預設</span>
+        </button>
+        <button id="btnPresetMinPhys" type="button" class="flex items-center gap-1 rounded border border-sky-400/40 bg-sky-400/10 px-2.5 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-400/20">
+          <span>小外預設</span>
+        </button>
+
+        <span class="mx-0.5 hidden h-4 w-px bg-line sm:inline-block"></span>
+
+        <button id="btnPresets" type="button" class="flex items-center gap-1.5 rounded border border-line bg-card px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-gold/50 hover:text-gold">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span>預設</span>
+        </button>
+
+        <button id="btnReset" type="button" class="flex items-center gap-1.5 rounded border border-line bg-card px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-rose-400/50 hover:text-rose-300">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>重置</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 2-Column Layout: Always Left Summary List + Right Matrix Table -->
+  <main class="mx-auto max-w-[1520px] overflow-x-auto p-3 sm:p-5">
+    <div class="grid min-w-[980px] grid-cols-[230px_minmax(0,1fr)] gap-4">
+
+      <!-- Left: Aggregated Selected Affixes (Counts Only) -->
+      <aside>
+        <div class="sticky top-[68px] rounded-lg border border-line bg-panel p-4 shadow-lg">
+          <div class="flex items-center justify-between border-b border-lineSoft pb-3">
+            <h2 class="text-sm font-semibold text-slate-100">已選裝備詞條</h2>
+            <span id="totalSelectedBadge" class="font-mono text-sm font-bold text-gold tabular-nums">0 條</span>
+          </div>
+
+          <!-- Progress Bar out of 40 total slots (8 * 5) -->
+          <div class="mt-3">
+            <div class="mb-1 flex items-center justify-between text-[11px] text-muted">
+              <span>總進度</span>
+              <span id="totalProgressText" class="font-mono tabular-nums text-slate-200">0 / 40</span>
+            </div>
+            <div class="h-1.5 w-full overflow-hidden rounded-full bg-card">
+              <div id="totalProgressBar" class="h-full rounded-full bg-gradient-to-r from-gold-dim to-gold transition-all duration-150" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Aggregated Count List -->
+          <div id="selectedAffixList" class="mt-4 max-h-[58vh] space-y-1.5 overflow-y-auto pr-0.5 text-sm"></div>
+
+          <div class="mt-4 flex items-center justify-between border-t border-lineSoft pt-3">
+            <span id="graduatedCountText" class="text-[10px] text-muted">已畢業：0 / 8</span>
+            <button id="btnCopyList" type="button" class="text-[11px] font-medium text-muted transition hover:text-gold">複製清單</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right: 8-Slot Gear Affix Matrix Table -->
+      <section class="min-w-0">
+        <div class="rounded-lg border border-line bg-panel shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-lineSoft px-4 py-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold text-slate-200">詞條選擇表</span>
+              <span class="rounded bg-card px-1.5 py-0.5 text-[10px] text-muted">每部位最多 5 條</span>
+              <span class="rounded border border-amber-400/25 bg-amber-400/10 px-1.5 py-0.5 text-[10px] text-amber-200/90">同部位非外屬僅限 1 項 2/2</span>
+            </div>
+            <span class="text-[11px] text-muted">左鍵 +1 · 右鍵 -1</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[780px] border-collapse text-xs">
+              <thead>
+                <tr id="matrixGraduateRow" class="border-b border-lineSoft bg-[#10141c]"></tr>
+                <tr id="matrixHeaderRow" class="border-b border-line bg-[#141923]"></tr>
+              </thead>
+              <tbody id="matrixBody" class="divide-y divide-lineSoft/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Modal: Local Presets (Save / Load / JSON Export & Import) -->
+  <div id="presetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="flex max-h-[85vh] w-full max-w-md flex-col rounded-lg border border-line bg-panel p-4 shadow-2xl">
+      <div class="mb-3 flex items-center justify-between border-b border-lineSoft pb-2.5">
+        <h3 class="text-sm font-bold text-gold">預設管理（本地保存）</h3>
+        <button id="closePresetModal" type="button" class="rounded p-1 text-muted hover:bg-card hover:text-slate-100">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="mb-3 flex gap-2">
+        <input id="presetNameInput" type="text" maxlength="32" placeholder="輸入預設名稱" class="flex-1 rounded border border-line bg-card px-2.5 py-1.5 text-xs text-slate-100 outline-none focus:border-gold/60" />
+        <button id="btnSavePreset" type="button" class="rounded bg-gold px-3 py-1.5 text-xs font-semibold text-obsidian hover:bg-[#ecc773]">保存</button>
+      </div>
+
+      <div id="presetList" class="mb-3 max-h-60 space-y-1.5 overflow-y-auto pr-0.5 text-xs"></div>
+
+      <div class="flex items-center justify-between gap-2 border-t border-lineSoft pt-3">
+        <button id="btnExportJson" type="button" class="flex-1 rounded border border-line bg-card px-2.5 py-1.5 text-xs text-slate-200 hover:border-gold/50 hover:text-gold">複製 JSON</button>
+        <label class="flex-1 cursor-pointer rounded border border-line bg-card px-2.5 py-1.5 text-center text-xs text-slate-200 hover:border-gold/50 hover:text-gold">
+          <span>匯入 JSON</span>
+          <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="pointer-events-none fixed bottom-4 right-4 z-[60] flex flex-col gap-2"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'yysls_simple_affix_state_v4';
+      const PRESETS_KEY = 'yysls_simple_affix_presets_v4';
+
+      const SLOTS = [
+        { id: 'mainWeapon', label: '主武器' },
+        { id: 'subWeapon',  label: '副武器' },
+        { id: 'ring',       label: '環' },
+        { id: 'pendant',    label: '佩' },
+        { id: 'head',       label: '頭' },
+        { id: 'body',       label: '衣' },
+        { id: 'pants',      label: '褲' },
+        { id: 'hand',       label: '手' },
+      ];
+
+      // exemptFromSingleMax2: true for 大外屬 & 小外屬
+      const AFFIX_ROWS = [
+        { id: 'maxPhys',      label: '最大外功',       caps: [2,2,2,2,1,1,1,1], exempt: false },
+        { id: 'minPhys',      label: '最小外功',       caps: [2,2,2,2,1,1,1,1], exempt: false },
+        { id: 'jing',         label: '勁',             caps: [1,1,1,1,1,1,2,2], exempt: false },
+        { id: 'shi',          label: '勢',             caps: [2,2,1,1,1,1,1,1], exempt: false },
+        { id: 'min',          label: '敏',             caps: [2,2,1,1,1,1,1,1], exempt: false },
+        { id: 'precision',    label: '精準率',         caps: [1,1,1,1,2,2,2,2], exempt: false },
+        { id: 'crit',         label: '會心率',         caps: [1,1,1,1,2,2,2,2], exempt: false },
+        { id: 'affinity',     label: '會意率',         caps: [1,1,1,1,2,2,2,2], exempt: false },
+        { id: 'divinePower',  label: '神力',           caps: [1,1,1,1,1,1,1,1], exempt: false },
+        { id: 'maxMainElem',  label: '大無相/大本屬',  caps: [2,2,1,1,1,1,1,1], exempt: false },
+        { id: 'minMainElem',  label: '小無相/小本屬',  caps: [2,2,1,1,1,1,1,1], exempt: false },
+        { id: 'maxOtherElem', label: '大外屬',         caps: [2,2,2,2,2,2,2,2], exempt: true  },
+        { id: 'minOtherElem', label: '小外屬',         caps: [2,2,2,2,2,2,2,2], exempt: true  },
+      ];
+
+      function createEmptyMatrix() {
+        const m = {};
+        AFFIX_ROWS.forEach(r => { m[r.id] = [0,0,0,0,0,0,0,0]; });
+        return m;
+      }
+
+      function createEmptyLocks() {
+        return SLOTS.map(() => false);
+      }
+
+      function safeGet(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+      }
+      function safeSet(key, val) {
+        try { localStorage.setItem(key, val); } catch (e) {}
+      }
+
+      function normalizeMatrix(input) {
+        const m = createEmptyMatrix();
+        if (!input || typeof input !== 'object') return m;
+        AFFIX_ROWS.forEach(r => {
+          const src = Array.isArray(input[r.id]) ? input[r.id] : [];
+          m[r.id] = r.caps.map((cap, i) => Math.max(0, Math.min(cap, Math.floor(Number(src[i]) || 0))));
+        });
+        // Enforce single 2/2 per column among non-exempt rows on load
+        for (let col = 0; col < SLOTS.length; col++) {
+          let foundMax2 = false;
+          for (const r of AFFIX_ROWS) {
+            if (!r.exempt && m[r.id][col] >= 2) {
+              if (foundMax2) {
+                m[r.id][col] = 1;
+              } else {
+                foundMax2 = true;
+              }
+            }
+          }
+        }
+        return m;
+      }
+
+      function normalizeLocks(input, matrix) {
+        const locks = createEmptyLocks();
+        if (!Array.isArray(input)) return locks;
+        for (let col = 0; col < SLOTS.length; col++) {
+          const used = AFFIX_ROWS.reduce((sum, r) => sum + ((matrix[r.id] && matrix[r.id][col]) || 0), 0);
+          locks[col] = Boolean(input[col]) && used === 5;
+        }
+        return locks;
+      }
+
+      let state = (() => {
+        try {
+          const raw = safeGet(STORAGE_KEY) || safeGet('yysls_simple_affix_state_v3');
+          if (!raw) return { matrix: createEmptyMatrix(), locked: createEmptyLocks() };
+          const parsed = JSON.parse(raw);
+          const matrix = normalizeMatrix(parsed.matrix);
+          const locked = normalizeLocks(parsed.locked, matrix);
+          return { matrix, locked };
+        } catch (e) {
+          return { matrix: createEmptyMatrix(), locked: createEmptyLocks() };
+        }
+      })();
+
+      let presets = (() => {
+        try {
+          const raw = safeGet(PRESETS_KEY) || safeGet('yysls_simple_affix_presets_v3');
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [];
+        }
+      })();
+
+      function saveState() {
+        safeSet(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const borderClass = type === 'warn' ? 'border-amber-400/60 text-amber-200'
+          : (type === 'ok' ? 'border-emerald-400/60 text-emerald-200' : 'border-gold/50 text-slate-100');
+        el.className = `toast-enter pointer-events-auto rounded-md border ${borderClass} bg-[#171d29]/95 px-3.5 py-2 text-xs shadow-xl backdrop-blur`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 200ms ease';
+          setTimeout(() => el.remove(), 220);
+        }, 2200);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('已複製到剪貼簿。')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        ta.remove();
+        showToast('已複製到剪貼簿。');
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
+      }
+
+      function getSlotUsed(colIdx) {
+        return AFFIX_ROWS.reduce((sum, r) => sum + ((state.matrix[r.id] && state.matrix[r.id][colIdx]) || 0), 0);
+      }
+
+      // Check if another non-exempt row in colIdx already has 2/2
+      function hasOtherNonExemptAt2(colIdx, excludeRowId) {
+        return AFFIX_ROWS.some(r => !r.exempt && r.id !== excludeRowId && (state.matrix[r.id][colIdx] || 0) >= 2);
+      }
+
+      // Effective cap for a cell considering the single 2/2 rule
+      function getEffectiveCap(row, colIdx) {
+        if (row.exempt) return row.caps[colIdx];
+        if (row.caps[colIdx] >= 2 && hasOtherNonExemptAt2(colIdx, row.id)) {
+          return 1;
+        }
+        return row.caps[colIdx];
+      }
+
+      function getAggregatedCounts() {
+        const rows = [];
+        let total = 0;
+        for (const r of AFFIX_ROWS) {
+          const arr = state.matrix[r.id] || [];
+          const count = arr.reduce((a, c) => a + (c || 0), 0);
+          if (count > 0) {
+            rows.push({ row: r, count });
+            total += count;
+          }
+        }
+        return { rows, total };
+      }
+
+      function renderAll() {
+        const { rows, total } = getAggregatedCounts();
+        const graduatedCount = state.locked.filter(Boolean).length;
+
+        // Left summary header & progress bar
+        document.getElementById('totalSelectedBadge').textContent = `${total} 條`;
+        document.getElementById('totalProgressText').textContent = `${total} / 40`;
+        document.getElementById('totalProgressBar').style.width = `${Math.min(100, (total / 40) * 100)}%`;
+        document.getElementById('graduatedCountText').textContent = `已畢業：${graduatedCount} / 8`;
+
+        // Left summary list (affix name + count only)
+        const listEl = document.getElementById('selectedAffixList');
+        if (rows.length === 0) {
+          listEl.innerHTML = `<div class="rounded border border-dashed border-line bg-card/40 px-3 py-6 text-center text-xs leading-relaxed text-faint">在右側表格點擊詞條，或使用上方「大外預設 / 小外預設」。</div>`;
+        } else {
+          listEl.innerHTML = rows.map(({ row, count }) => {
+            const activeSlots = SLOTS
+              .map((s, idx) => ({ s, cnt: state.matrix[row.id][idx] || 0, locked: state.locked[idx] }))
+              .filter(x => x.cnt > 0)
+              .map(x => `${x.s.label}${x.cnt > 1 ? x.cnt : ''}${x.locked ? '🔒' : ''}`)
+              .join(' · ');
+
+            return `
+              <div class="flex items-center justify-between gap-2 rounded-md border border-lineSoft bg-card/90 px-3 py-2 transition hover:border-line">
+                <div class="min-w-0">
+                  <div class="truncate text-[13px] font-medium text-slate-100">${row.label}</div>
+                  <div class="mt-0.5 truncate text-[10px] text-muted">${activeSlots}</div>
+                </div>
+                <div class="flex shrink-0 items-center gap-2">
+                  <span class="rounded bg-gold/15 px-2 py-0.5 font-mono text-xs font-bold text-gold tabular-nums">× ${count}</span>
+                  <button type="button" data-clear-affix="${row.id}" class="rounded px-1 text-sm leading-none text-faint transition hover:bg-panel hover:text-rose-300" title="清空未鎖定部位">×</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Top Graduate Row (above column headers)
+        const gradHtml = [
+          `<th class="sticky-col w-52 px-3 py-2 text-left text-[10px] font-medium text-faint">鎖定狀態</th>`,
+          ...SLOTS.map((slot, idx) => {
+            const used = getSlotUsed(idx);
+            const isLocked = Boolean(state.locked[idx]);
+            const canGrad = used === 5;
+            let btnClass = '';
+            let btnLabel = '畢業';
+            if (isLocked) {
+              btnClass = 'border-emerald-400/70 bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 shadow-[0_0_8px_rgba(52,211,153,0.18)]';
+              btnLabel = '🔒 已畢業';
+            } else if (canGrad) {
+              btnClass = 'border-gold/70 bg-gold/15 text-gold hover:bg-gold/25';
+              btnLabel = '畢業';
+            } else {
+              btnClass = 'border-lineSoft bg-panel text-faint cursor-not-allowed opacity-55';
+              btnLabel = '畢業';
+            }
+            return `
+              <th class="px-1 py-2 text-center ${isLocked ? 'col-locked-header' : ''}">
+                <button
+                  type="button"
+                  data-graduate="${idx}"
+                  ${(!isLocked && !canGrad) ? 'disabled' : ''}
+                  title="${isLocked ? '點擊解除鎖定' : (canGrad ? '鎖定此部位' : '需選滿 5 條詞條才可畢業')}"
+                  class="w-full rounded border px-1 py-1 text-[10px] font-semibold transition ${btnClass}"
+                >${btnLabel}</button>
+              </th>
+            `;
+          })
+        ].join('');
+        document.getElementById('matrixGraduateRow').innerHTML = gradHtml;
+
+        // Column Header Row
+        const headerHtml = [
+          `<th class="sticky-col w-52 px-3 py-2.5 text-left text-[11px] font-semibold text-muted">詞條</th>`,
+          ...SLOTS.map((slot, idx) => {
+            const used = getSlotUsed(idx);
+            const isFull = used >= 5;
+            const isLocked = Boolean(state.locked[idx]);
+            return `
+              <th class="px-1.5 py-2.5 text-center ${isLocked ? 'col-locked-header' : ''}">
+                <div class="text-xs font-semibold whitespace-nowrap ${isLocked ? 'text-emerald-300' : (isFull ? 'text-gold' : 'text-slate-100')}">${slot.label}</div>
+                <div class="mt-0.5 font-mono text-[10px] tabular-nums ${isLocked ? 'font-bold text-emerald-300' : (isFull ? 'font-bold text-gold' : used > 0 ? 'text-gold/80' : 'text-faint')}">${used}/5</div>
+              </th>
+            `;
+          })
+        ].join('');
+        document.getElementById('matrixHeaderRow').innerHTML = headerHtml;
+
+        // Matrix Body
+        const bodyHtml = AFFIX_ROWS.map(row => {
+          const arr = state.matrix[row.id];
+          const rowSum = arr.reduce((a, c) => a + (c || 0), 0);
+          const rowMaxEff = row.caps.reduce((a, cap, col) => a + getEffectiveCap(row, col), 0);
+          const isAllMax = rowSum >= rowMaxEff && rowMaxEff > 0;
+          const isEmpty = rowSum === 0;
+
+          const cells = row.caps.map((cap, colIdx) => {
+            const cur = arr[colIdx] || 0;
+            const isLocked = Boolean(state.locked[colIdx]);
+            const effCap = getEffectiveCap(row, colIdx);
+            const restrictedByOther2 = !row.exempt && cap >= 2 && effCap === 1;
+
+            let cls = '';
+            if (cur >= effCap) {
+              cls = 'matrix-cell-full';
+            } else if (cur > 0) {
+              cls = 'matrix-cell-active';
+            } else {
+              cls = 'bg-cell border-line text-slate-300 hover:bg-cellHover hover:border-slate-500';
+            }
+
+            if (isLocked) cls += ' col-locked-cell';
+
+            const displayMax = `${cur}/${effCap}`;
+
+            return `
+              <td class="px-1 py-1">
+                <button
+                  type="button"
+                  data-affix="${row.id}"
+                  data-col="${colIdx}"
+                  ${isLocked ? 'disabled' : ''}
+                  title="${isLocked ? '此部位已畢業鎖定' : (restrictedByOther2 ? '同部位已有其他非外屬詞條達 2/2，此項最多 1/2' : '')}"
+                  class="matrix-cell flex h-9 w-full items-center justify-center rounded border font-mono text-xs font-medium tabular-nums ${cls}"
+                >${displayMax}</button>
+              </td>
+            `;
+          }).join('');
+
+          return `
+            <tr class="hover:bg-white/[0.015]">
+              <td class="sticky-col px-3 py-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="whitespace-nowrap text-xs font-medium ${row.exempt ? 'text-sky-200' : 'text-slate-200'}">${row.label}</span>
+                  <div class="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      data-select-all="${row.id}"
+                      class="rounded border px-1.5 py-0.5 text-[10px] font-medium transition ${isAllMax ? 'border-gold/70 bg-gold/20 text-gold' : 'border-line bg-card text-muted hover:border-gold/50 hover:text-gold'}"
+                    >全選</button>
+                    <button
+                      type="button"
+                      data-select-none="${row.id}"
+                      class="rounded border px-1.5 py-0.5 text-[10px] font-medium transition ${isEmpty ? 'border-lineSoft bg-panel text-faint' : 'border-line bg-card text-muted hover:border-rose-400/50 hover:text-rose-300'}"
+                    >全不選</button>
+                  </div>
+                </div>
+              </td>
+              ${cells}
+            </tr>
+          `;
+        }).join('');
+        document.getElementById('matrixBody').innerHTML = bodyHtml;
+      }
+
+      // Graduate Row Clicks
+      document.getElementById('matrixGraduateRow').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-graduate]');
+        if (!btn) return;
+        const col = Number(btn.getAttribute('data-graduate'));
+        if (state.locked[col]) {
+          state.locked[col] = false;
+          saveState();
+          renderAll();
+          showToast(`已解除「${SLOTS[col].label}」鎖定。`);
+        } else {
+          if (getSlotUsed(col) !== 5) {
+            showToast(`「${SLOTS[col].label}」需選滿 5 條詞條才可畢業。`, 'warn');
+            return;
+          }
+          state.locked[col] = true;
+          saveState();
+          renderAll();
+          showToast(`「${SLOTS[col].label}」已畢業並鎖定。`, 'ok');
+        }
+      });
+
+      // Matrix Event Delegation (cell click, 全選, 全不選)
+      const matrixBody = document.getElementById('matrixBody');
+      matrixBody.addEventListener('click', (e) => {
+        // Row 全選
+        const allBtn = e.target.closest('button[data-select-all]');
+        if (allBtn) {
+          const affixId = allBtn.getAttribute('data-select-all');
+          const row = AFFIX_ROWS.find(r => r.id === affixId);
+          if (!row) return;
+          let skippedLocked = 0;
+          let cappedCount = 0;
+          for (let col = 0; col < SLOTS.length; col++) {
+            if (state.locked[col]) {
+              skippedLocked++;
+              continue;
+            }
+            const effCap = getEffectiveCap(row, col);
+            const cur = state.matrix[affixId][col] || 0;
+            const remaining = Math.max(0, 5 - getSlotUsed(col));
+            const add = Math.min(effCap - cur, remaining);
+            if (add > 0) state.matrix[affixId][col] = cur + add;
+            if ((state.matrix[affixId][col] || 0) < row.caps[col]) cappedCount++;
+          }
+          saveState();
+          renderAll();
+          if (skippedLocked > 0 || cappedCount > 0) {
+            const notes = [];
+            if (skippedLocked > 0) notes.push(`跳過 ${skippedLocked} 個已畢業部位`);
+            if (cappedCount > 0) notes.push(`${cappedCount} 個部位受 5/5 或單一 2/2 限制`);
+            showToast(`已盡量填滿「${row.label}」（${notes.join('，')}）。`, 'warn');
+          }
+          return;
+        }
+
+        // Row 全不選
+        const noneBtn = e.target.closest('button[data-select-none]');
+        if (noneBtn) {
+          const affixId = noneBtn.getAttribute('data-select-none');
+          let skippedLocked = 0;
+          for (let col = 0; col < SLOTS.length; col++) {
+            if (state.locked[col]) {
+              if ((state.matrix[affixId][col] || 0) > 0) skippedLocked++;
+              continue;
+            }
+            state.matrix[affixId][col] = 0;
+          }
+          saveState();
+          renderAll();
+          if (skippedLocked > 0) {
+            showToast(`已清空未鎖定部位，保留 ${skippedLocked} 個已畢業部位。`, 'warn');
+          }
+          return;
+        }
+
+        // Single cell left-click (+1, respects single 2/2 rule & wraps to 0)
+        const btn = e.target.closest('button[data-affix]');
+        if (!btn) return;
+        const affixId = btn.getAttribute('data-affix');
+        const col = Number(btn.getAttribute('data-col'));
+        if (state.locked[col]) return;
+
+        const row = AFFIX_ROWS.find(r => r.id === affixId);
+        if (!row) return;
+        const cur = state.matrix[affixId][col] || 0;
+        const used = getSlotUsed(col);
+        const effCap = getEffectiveCap(row, col);
+
+        if (cur >= row.caps[col]) {
+          state.matrix[affixId][col] = 0;
+        } else if (cur >= effCap) {
+          // Blocked by single 2/2 rule among non-exempt rows
+          showToast(`「${SLOTS[col].label}」已有其他非外屬詞條達 2/2，此項最多 1/2。`, 'warn');
+          state.matrix[affixId][col] = 0;
+        } else if (used >= 5) {
+          showToast(`「${SLOTS[col].label}」已達上限 (5/5)。`, 'warn');
+          return;
+        } else {
+          state.matrix[affixId][col] = cur + 1;
+        }
+        saveState();
+        renderAll();
+      });
+
+      // Matrix Right-click (-1)
+      matrixBody.addEventListener('contextmenu', (e) => {
+        const btn = e.target.closest('button[data-affix]');
+        if (!btn) return;
+        e.preventDefault();
+        const affixId = btn.getAttribute('data-affix');
+        const col = Number(btn.getAttribute('data-col'));
+        if (state.locked[col]) {
+          showToast(`「${SLOTS[col].label}」已畢業鎖定，請先解除鎖定。`, 'warn');
+          return;
+        }
+        const cur = state.matrix[affixId][col] || 0;
+        if (cur > 0) {
+          state.matrix[affixId][col] = cur - 1;
+          saveState();
+          renderAll();
+        }
+      });
+
+      // Apply preset matrix while respecting already-locked (已畢業) columns
+      function applyQuickPreset(presetName, targetMatrix) {
+        let skippedLocked = 0;
+        for (let col = 0; col < SLOTS.length; col++) {
+          if (state.locked[col]) {
+            skippedLocked++;
+            continue;
+          }
+          AFFIX_ROWS.forEach(r => {
+            state.matrix[r.id][col] = (targetMatrix[r.id] && targetMatrix[r.id][col]) || 0;
+          });
+        }
+        saveState();
+        renderAll();
+        if (skippedLocked > 0) {
+          showToast(`已套用「${presetName}」（保留 ${skippedLocked} 個已畢業部位）。`, 'ok');
+        } else {
+          showToast(`已套用「${presetName}」。`, 'ok');
+        }
+      }
+
+      // 大外預設: 12 條最大外功 + 10 條勁 (褲/手 2/2) + 8 條勢 + 神力 1,3,4,7,8
+      document.getElementById('btnPresetMaxPhys').addEventListener('click', () => {
+        const m = createEmptyMatrix();
+        m.maxPhys     = [2,2,2,2,1,1,1,1]; // 12
+        m.jing        = [1,1,1,1,1,1,2,2]; // 10 (褲/手滿)
+        m.shi         = [1,1,1,1,1,1,1,1]; // 8
+        m.divinePower = [1,0,1,1,0,0,1,1]; // cols 1,3,4,7,8
+        applyQuickPreset('大外預設', m);
+      });
+
+      // 小外預設: 12 條最小外功 + 8 條敏 + 8 條大無相/大本屬 + 神力 1,3,4,7,8
+      document.getElementById('btnPresetMinPhys').addEventListener('click', () => {
+        const m = createEmptyMatrix();
+        m.minPhys     = [2,2,2,2,1,1,1,1]; // 12
+        m.min         = [1,1,1,1,1,1,1,1]; // 8
+        m.maxMainElem = [1,1,1,1,1,1,1,1]; // 8
+        m.divinePower = [1,0,1,1,0,0,1,1]; // cols 1,3,4,7,8
+        applyQuickPreset('小外預設', m);
+      });
+
+      // Clear single affix row from left summary list (respects locked columns)
+      document.getElementById('selectedAffixList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-clear-affix]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-clear-affix');
+        let skipped = 0;
+        for (let col = 0; col < SLOTS.length; col++) {
+          if (state.locked[col]) {
+            if ((state.matrix[id][col] || 0) > 0) skipped++;
+            continue;
+          }
+          state.matrix[id][col] = 0;
+        }
+        saveState();
+        renderAll();
+        if (skipped > 0) showToast(`已清空未鎖定部位，保留 ${skipped} 個已畢業部位。`, 'warn');
+      });
+
+      // Reset (keeps locked columns safe)
+      document.getElementById('btnReset').addEventListener('click', () => {
+        let skipped = 0;
+        for (let col = 0; col < SLOTS.length; col++) {
+          if (state.locked[col]) {
+            skipped++;
+            continue;
+          }
+          AFFIX_ROWS.forEach(r => { state.matrix[r.id][col] = 0; });
+        }
+        saveState();
+        renderAll();
+        if (skipped > 0) {
+          showToast(`已重置未鎖定部位（保留 ${skipped} 個已畢業部位）。`, 'warn');
+        } else {
+          showToast('已清空所有選擇。');
+        }
+      });
+
+      // Copy Summary List
+      document.getElementById('btnCopyList').addEventListener('click', () => {
+        const { rows, total } = getAggregatedCounts();
+        if (rows.length === 0) {
+          copyText('已選裝備詞條: 0 條');
+          return;
+        }
+        const lines = [
+          `已選裝備詞條 (${total} 條)`,
+          ...rows.map(({ row, count }) => `${row.label} × ${count}`)
+        ];
+        copyText(lines.join('\n'));
+      });
+
+      // Local Preset Modal
+      const presetModal = document.getElementById('presetModal');
+      function renderPresets() {
+        const list = document.getElementById('presetList');
+        if (!presets.length) {
+          list.innerHTML = `<div class="rounded border border-dashed border-line bg-card/40 px-3 py-4 text-center text-[11px] text-faint">暫無保存的預設。</div>`;
+          return;
+        }
+        list.innerHTML = presets.map((p, idx) => {
+          const count = AFFIX_ROWS.reduce((s, r) => s + ((p.matrix && p.matrix[r.id]) || []).reduce((a, c) => a + (c || 0), 0), 0);
+          return `
+            <div class="flex items-center justify-between gap-2 rounded border border-lineSoft bg-card px-2.5 py-2">
+              <div class="min-w-0">
+                <div class="truncate font-medium text-slate-100">${escapeHtml(p.name)}</div>
+                <div class="text-[10px] text-muted tabular-nums">${count} / 40 條</div>
+              </div>
+              <div class="flex shrink-0 items-center gap-1.5">
+                <button type="button" data-load-preset="${idx}" class="rounded border border-gold/40 bg-gold/10 px-2 py-1 text-[10px] font-medium text-gold hover:bg-gold/20">載入</button>
+                <button type="button" data-del-preset="${idx}" class="rounded border border-line px-2 py-1 text-[10px] text-muted hover:border-rose-400/50 hover:text-rose-300">刪除</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      function openPresetModal() {
+        renderPresets();
+        presetModal.classList.remove('hidden');
+        presetModal.classList.add('flex');
+      }
+      function closePresetModal() {
+        presetModal.classList.add('hidden');
+        presetModal.classList.remove('flex');
+      }
+      document.getElementById('btnPresets').addEventListener('click', openPresetModal);
+      document.getElementById('closePresetModal').addEventListener('click', closePresetModal);
+      presetModal.addEventListener('click', (e) => { if (e.target === presetModal) closePresetModal(); });
+
+      document.getElementById('btnSavePreset').addEventListener('click', () => {
+        const inp = document.getElementById('presetNameInput');
+        const name = inp.value.trim() || `詞條方案 ${new Date().toLocaleDateString()}`;
+        presets.unshift({
+          name,
+          savedAt: Date.now(),
+          matrix: normalizeMatrix(state.matrix),
+          locked: [...state.locked]
+        });
+        safeSet(PRESETS_KEY, JSON.stringify(presets));
+        inp.value = '';
+        renderPresets();
+        showToast('預設已保存到本地。');
+      });
+
+      document.getElementById('presetList').addEventListener('click', (e) => {
+        const loadBtn = e.target.closest('button[data-load-preset]');
+        if (loadBtn) {
+          const item = presets[Number(loadBtn.getAttribute('data-load-preset'))];
+          if (item && item.matrix) {
+            state.matrix = normalizeMatrix(item.matrix);
+            state.locked = normalizeLocks(item.locked, state.matrix);
+            saveState();
+            renderAll();
+            closePresetModal();
+            showToast('已載入預設。');
+          }
+          return;
+        }
+        const delBtn = e.target.closest('button[data-del-preset]');
+        if (delBtn) {
+          presets.splice(Number(delBtn.getAttribute('data-del-preset')), 1);
+          safeSet(PRESETS_KEY, JSON.stringify(presets));
+          renderPresets();
+          showToast('已刪除預設。');
+        }
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        copyText(JSON.stringify({ matrix: state.matrix, locked: state.locked }, null, 2));
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const mat = parsed && (parsed.matrix || parsed);
+            if (!mat || typeof mat !== 'object') throw new Error('invalid');
+            state.matrix = normalizeMatrix(mat);
+            state.locked = normalizeLocks(parsed && parsed.locked, state.matrix);
+            saveState();
+            renderAll();
+            closePresetModal();
+            showToast('已匯入 JSON。');
+          } catch (err) {
+            showToast('無效的 JSON 檔案。', 'warn');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closePresetModal();
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
