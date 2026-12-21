@@ -71,7 +71,7 @@
       user-select: none;
       transition: background-color 110ms ease, border-color 110ms ease, color 110ms ease, transform 70ms ease, opacity 120ms ease;
     }
-    .matrix-cell:active:not(:disabled) {
+    .matrix-cell:active:not([aria-disabled="true"]) {
       transform: scale(0.96);
     }
     .matrix-cell-active {
@@ -87,7 +87,7 @@
       box-shadow: 0 0 10px rgba(224, 184, 97, 0.18);
     }
     .col-locked-cell {
-      opacity: 0.72;
+      opacity: 0.76;
       cursor: not-allowed !important;
       background-image: repeating-linear-gradient(
         -45deg,
@@ -106,7 +106,25 @@
       background-color: rgba(251, 191, 36, 0.08) !important;
       box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.12) inset;
     }
-    .matrix-cell-needed:hover:not(:disabled) {
+    .matrix-cell-reroll {
+      background: linear-gradient(180deg, rgba(168, 85, 247, 0.36) 0%, rgba(126, 34, 206, 0.24) 100%) !important;
+      border-color: rgba(192, 132, 252, 0.92) !important;
+      border-style: solid !important;
+      color: #f3e8ff !important;
+      opacity: 1 !important;
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    }
+    .matrix-cell-reroll:hover {
+      background: linear-gradient(180deg, rgba(192, 132, 252, 0.44) 0%, rgba(147, 51, 234, 0.32) 100%) !important;
+      border-color: #d8b4fe !important;
+    }
+    .row-recessed .matrix-cell-reroll {
+      background: linear-gradient(180deg, rgba(168, 85, 247, 0.28) 0%, rgba(107, 33, 168, 0.20) 100%) !important;
+      border-color: rgba(192, 132, 252, 0.78) !important;
+      color: #e9d5ff !important;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5), 0 0 8px rgba(168, 85, 247, 0.24) !important;
+    }
+    .matrix-cell-needed:hover:not([aria-disabled="true"]) {
       background-color: rgba(251, 191, 36, 0.15) !important;
       border-color: rgba(251, 191, 36, 0.95) !important;
     }
@@ -116,6 +134,294 @@
       border-color: #1e2432 !important;
       color: #535d70 !important;
       cursor: not-allowed !important;
+    }
+    /* Sliding toggle switch for 等效詞條 */
+    .toggle-track {
+      position: relative;
+      display: inline-flex;
+      height: 18px;
+      width: 34px;
+      flex-shrink: 0;
+      align-items: center;
+      border-radius: 9999px;
+      border: 1px solid #2c3547;
+      background-color: #10141c;
+      transition: background-color 160ms ease, border-color 160ms ease;
+      cursor: pointer;
+    }
+    .toggle-track[data-on="true"] {
+      background-color: rgba(224, 184, 97, 0.28);
+      border-color: rgba(224, 184, 97, 0.8);
+    }
+    .toggle-thumb {
+      position: absolute;
+      left: 2px;
+      height: 12px;
+      width: 12px;
+      border-radius: 9999px;
+      background-color: #6b768a;
+      transition: transform 160ms cubic-bezier(0.4, 0, 0.2, 1), background-color 160ms ease;
+    }
+    .equiv-arrow-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 18px;
+      min-width: 24px;
+      padding: 0 5px;
+      border-radius: 4px;
+      border: 1px solid #283040;
+      background-color: #171c27;
+      color: #6b7588;
+      font-size: 11px;
+      line-height: 1;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+      cursor: pointer;
+    }
+    .equiv-arrow-btn:hover {
+      border-color: rgba(224, 184, 97, 0.5);
+      color: #cbd5e1;
+    }
+    .equiv-arrow-btn.is-on {
+      background-color: rgba(224, 184, 97, 0.24);
+      border-color: rgba(224, 184, 97, 0.88);
+      color: #fde68a;
+      box-shadow: 0 0 8px rgba(224, 184, 97, 0.32);
+    }
+    .toggle-track[data-on="true"] .toggle-thumb {
+      transform: translateX(16px);
+      background-color: #e0b861;
+      box-shadow: 0 0 6px rgba(224, 184, 97, 0.65);
+    }
+    /* Layered elevation: slightly smaller elevated cells so bottom highlight lip is never obscured */
+    .matrix-row-elevated td:not(.sticky-col) {
+      position: relative;
+      z-index: 2;
+      background-color: #151b26;
+    }
+    .matrix-row-elevated td.sticky-col {
+      background-color: #151b26;
+      z-index: 12;
+    }
+    .matrix-row-elevated .matrix-cell {
+      position: relative;
+      z-index: 3;
+      transform: scale(0.94);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .matrix-row-elevated .matrix-cell:hover:not([aria-disabled="true"]) {
+      transform: scale(0.985);
+      z-index: 6;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+    .matrix-row-elevated .matrix-cell:active:not([aria-disabled="true"]) {
+      transform: scale(0.91);
+    }
+    .matrix-row-elevated-edge td {
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.10), 0 3px 0 #070a10, 0 10px 18px -6px rgba(0, 0, 0, 0.94);
+    }
+    .matrix-row-elevated-edge td:not(.sticky-col) {
+      z-index: 4;
+    }
+    .matrix-row-elevated-edge td.sticky-col {
+      z-index: 14;
+    }
+    .matrix-row-elevated-edge .matrix-cell {
+      transform: scale(0.94);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .matrix-row-elevated-edge .matrix-cell:hover:not([aria-disabled="true"]) {
+      transform: scale(0.985);
+    }
+    .matrix-row-elevated-edge .matrix-cell:active:not([aria-disabled="true"]) {
+      transform: scale(0.91);
+    }
+    .matrix-row-elevated-top td {
+      border-top: 1px solid rgba(186, 206, 240, 0.24) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .matrix-row-elevated-top td:not(.sticky-col) {
+      z-index: 4;
+    }
+    .matrix-row-elevated-top td.sticky-col {
+      z-index: 14;
+    }
+    .row-recessed {
+      background-color: #101520;
+    }
+    .row-recessed td:not(.sticky-col) {
+      position: relative;
+      z-index: 1;
+      background-color: #101520;
+    }
+    .row-recessed td.sticky-col {
+      position: relative;
+      background-color: #101520;
+      z-index: 10;
+    }
+    .row-recessed-first td {
+      background-image: linear-gradient(180deg, rgba(2, 4, 9, 0.92) 0%, rgba(4, 7, 14, 0.52) 38%, rgba(16, 21, 32, 0) 100%);
+      box-shadow: inset 0 8px 12px -6px rgba(0, 0, 0, 0.95);
+    }
+    .row-recessed-last td {
+      box-shadow: inset 0 -8px 12px -6px rgba(0, 0, 0, 0.72);
+    }
+    .row-recessed .row-name-text {
+      color: #7c8799 !important;
+      font-size: 11px;
+    }
+    .row-recessed .matrix-cell {
+      position: relative;
+      z-index: 1;
+      height: 32px !important;
+      transform: scale(0.84);
+      background-color: #131824;
+      border-color: #212838;
+      color: #6f7a8d;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65);
+    }
+    .row-recessed .matrix-cell:hover:not([aria-disabled="true"]) {
+      transform: scale(0.89);
+      z-index: 2;
+    }
+    .row-recessed .matrix-cell:active:not([aria-disabled="true"]) {
+      transform: scale(0.81);
+    }
+    .row-recessed .matrix-cell-active {
+      background: linear-gradient(180deg, rgba(179, 143, 68, 0.16) 0%, rgba(140, 110, 48, 0.10) 100%);
+      border-color: rgba(224, 184, 97, 0.52) !important;
+      color: #e6c675;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65);
+    }
+    .row-recessed .matrix-cell-full {
+      background: linear-gradient(180deg, rgba(224, 184, 97, 0.28) 0%, rgba(179, 143, 68, 0.16) 100%);
+      border-color: rgba(224, 184, 97, 0.82) !important;
+      color: #f6e09e;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55), 0 0 8px rgba(224, 184, 97, 0.14);
+    }
+    .row-recessed:hover td {
+      background-color: #131926 !important;
+    }
+    /* Outer vertical borders: full width on header & elevated tier, stepped inward 10px on recessed tier */
+    #matrixTable thead tr > :first-child,
+    .matrix-row-elevated > td:first-child {
+      border-left: 1px solid #283040;
+    }
+    #matrixTable thead tr > :last-child,
+    .matrix-row-elevated > td:last-child {
+      border-right: 1px solid #283040;
+    }
+    .matrix-row-elevated-edge > td {
+      border-bottom: 1px solid rgba(186, 206, 240, 0.28) !important;
+    }
+    .row-recessed > td:first-child {
+      padding-left: 20px !important;
+      border-left: none !important;
+    }
+    .row-recessed > td:last-child {
+      padding-right: 14px !important;
+      border-right: none !important;
+      position: relative;
+    }
+    .row-recessed > td:first-child::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: -1px;
+      bottom: -1px;
+      width: 10px;
+      background-color: #0b0e14;
+      border-right: 1px solid #232b3a;
+      pointer-events: none;
+      z-index: 8;
+    }
+    .row-recessed > td:last-child::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: -1px;
+      bottom: -1px;
+      width: 10px;
+      background-color: #0b0e14;
+      border-left: 1px solid #232b3a;
+      pointer-events: none;
+      z-index: 8;
+    }
+    .row-recessed-last > td {
+      border-bottom: 1px solid #232b3a !important;
+    }
+    .row-recessed-last > td:first-child::before,
+    .row-recessed-last > td:last-child::after {
+      bottom: -2px;
+    }
+    /* Fast, silky auto-recess & un-recess transitions */
+    @keyframes recessCellIn {
+      from { transform: scale(0.94); opacity: 1; }
+      to   { transform: scale(0.84); opacity: 0.96; }
+    }
+    @keyframes recessCellOut {
+      from { transform: scale(0.84); opacity: 0.92; }
+      to   { transform: scale(0.94); opacity: 1; }
+    }
+    @keyframes recessBgIn {
+      from { background-color: #151b26; }
+      to   { background-color: #101520; }
+    }
+    @keyframes recessBgOut {
+      from { background-color: #101520; }
+      to   { background-color: #151b26; }
+    }
+    @keyframes recessGutterIn {
+      from { transform: scaleX(0); opacity: 0; }
+      to   { transform: scaleX(1); opacity: 1; }
+    }
+    @keyframes recessPadIn {
+      from { padding-left: 12px; }
+      to   { padding-left: 20px; }
+    }
+    @keyframes recessPadOut {
+      from { padding-left: 20px; }
+      to   { padding-left: 12px; }
+    }
+    @keyframes recessRightPadIn {
+      from { padding-right: 4px; }
+      to   { padding-right: 14px; }
+    }
+    @keyframes recessRightPadOut {
+      from { padding-right: 14px; }
+      to   { padding-right: 4px; }
+    }
+    tr.anim-recess-in td {
+      animation: recessBgIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    tr.anim-recess-in .matrix-cell {
+      animation: recessCellIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    tr.anim-recess-in > td:first-child {
+      animation: recessBgIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both, recessPadIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    tr.anim-recess-in > td:last-child {
+      animation: recessBgIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both, recessRightPadIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    tr.anim-recess-in > td:first-child::before {
+      transform-origin: left center;
+      animation: recessGutterIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    tr.anim-recess-in > td:last-child::after {
+      transform-origin: right center;
+      animation: recessGutterIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    tr.anim-recess-out td {
+      animation: recessBgOut 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    tr.anim-recess-out .matrix-cell {
+      animation: recessCellOut 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    tr.anim-recess-out > td:first-child {
+      animation: recessBgOut 180ms cubic-bezier(0.22, 1, 0.36, 1) both, recessPadOut 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    tr.anim-recess-out > td:last-child {
+      animation: recessBgOut 180ms cubic-bezier(0.22, 1, 0.36, 1) both, recessRightPadOut 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .target-input::-webkit-outer-spin-button,
     .target-input::-webkit-inner-spin-button {
@@ -209,26 +515,88 @@
 
     <!-- Per-Page Action Bar (Moved under the page tab!) -->
     <div class="mb-3.5 flex min-w-[980px] items-center justify-between gap-3 rounded-lg border border-line bg-panel/90 px-4 py-2.5 shadow">
-      <div class="flex items-center gap-2">
-        <span id="activePageTitle" class="cursor-pointer text-sm font-bold text-slate-100 transition hover:text-gold" title="클릭해서 이름 변경 / 點擊修改名稱">페이지 1</span>
-        <button id="btnRenamePage" type="button" class="flex items-center gap-1 rounded border border-line bg-card px-2 py-0.5 text-[11px] text-muted transition hover:border-gold/50 hover:text-gold">
+      <div class="flex shrink-0 items-center gap-2">
+        <span id="activePageTitle" class="cursor-pointer text-sm font-bold text-slate-100 transition hover:text-gold whitespace-nowrap" title="클릭해서 이름 변경 / 點擊修改名稱">페이지 1</span>
+        <button id="btnRenamePage" type="button" class="flex items-center gap-1 rounded border border-line bg-card px-2 py-0.5 text-[11px] whitespace-nowrap text-muted transition hover:border-gold/50 hover:text-gold">
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           <span data-i18n="renameBtn">이름 변경</span>
         </button>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button id="btnPresetMaxPhys" type="button" class="rounded border border-gold/45 bg-gold/12 px-2.5 py-1.5 text-xs font-semibold text-gold transition hover:bg-gold/25">
-          <span data-i18n="btnPresetMax">최대외공 프리셋</span>
+      <!-- Compact Inline Equivalence Arrow Buttons (Zero extra vertical height) -->
+      <div id="equivRulesPanel" class="flex shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-lineSoft bg-[#0f131b] px-2.5 py-1"></div>
+
+      <div class="flex shrink-0 items-center gap-2.5">
+        <!-- Max Outer Group: [Icon Both] | [大外預設 / 大外期望] -->
+        <div class="flex items-stretch gap-1 rounded-lg border border-gold/40 bg-gold/[0.06] p-1">
+          <button
+            id="btnBothMax"
+            type="button"
+            title="套用大外預設 + 大外期望 / 최대외공 프리셋 + 목표 동시 적용"
+            class="flex w-8 shrink-0 items-center justify-center rounded border border-gold/45 bg-gold/15 text-gold transition hover:bg-gold/30"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+          </button>
+          <div class="flex flex-col gap-1">
+            <button id="btnPresetMaxPhys" type="button" class="rounded border border-gold/45 bg-gold/12 px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-gold transition hover:bg-gold/25">
+              <span data-i18n="btnPresetMax">최대외공 프리셋</span>
+            </button>
+            <button id="btnTargetPresetMax" type="button" class="rounded border border-amber-400/35 bg-amber-400/10 px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-amber-200 transition hover:bg-amber-400/20">
+              <span data-i18n="btnTargetPresetMax">최대외공 목표</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Min Outer Group: [Icon Both] | [小外預設 / 小外期望] -->
+        <div class="flex items-stretch gap-1 rounded-lg border border-sky-400/35 bg-sky-400/[0.05] p-1">
+          <button
+            id="btnBothMin"
+            type="button"
+            title="套用小外預設 + 小外期望 / 최소외공 프리셋 + 목표 동시 적용"
+            class="flex w-8 shrink-0 items-center justify-center rounded border border-sky-400/45 bg-sky-400/15 text-sky-300 transition hover:bg-sky-400/30"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+          </button>
+          <div class="flex flex-col gap-1">
+            <button id="btnPresetMinPhys" type="button" class="rounded border border-sky-400/40 bg-sky-400/10 px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-sky-300 transition hover:bg-sky-400/20">
+              <span data-i18n="btnPresetMin">최소외공 프리셋</span>
+            </button>
+            <button id="btnTargetPresetMin" type="button" class="rounded border border-sky-300/30 bg-sky-400/10 px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-sky-200 transition hover:bg-sky-400/20">
+              <span data-i18n="btnTargetPresetMin">최소외공 목표</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sync Target button at same level on the right -->
+        <button id="btnTargetSync" type="button" class="flex items-center gap-1 rounded border border-amber-400/45 bg-amber-400/12 px-2.5 py-2 text-xs font-semibold whitespace-nowrap text-amber-300 transition hover:bg-amber-400/25">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <span data-i18n="btnTargetPresetSync">목표 동기화</span>
         </button>
-        <button id="btnPresetMinPhys" type="button" class="rounded border border-sky-400/40 bg-sky-400/10 px-2.5 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-400/20">
-          <span data-i18n="btnPresetMin">최소외공 프리셋</span>
-        </button>
-        <span class="mx-0.5 h-4 w-px bg-line"></span>
-        <button id="btnReset" type="button" class="flex items-center gap-1.5 rounded border border-line bg-card px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-rose-400/50 hover:text-rose-300">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-          <span data-i18n="btnReset">초기화</span>
-        </button>
+
+        <span class="mx-0.5 h-8 w-px bg-line"></span>
+        <!-- Reset Group: [Icon Both] | [重置詞條 / 重置期望] -->
+        <div class="flex items-stretch gap-1 rounded-lg border border-rose-400/30 bg-rose-500/[0.05] p-1">
+          <button
+            id="btnResetBoth"
+            type="button"
+            title="同時重置詞條與期望 / 옵션과 목표 동시 초기화"
+            class="flex w-8 shrink-0 items-center justify-center rounded border border-rose-400/40 bg-rose-500/15 text-rose-300 transition hover:bg-rose-500/30"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <div class="flex flex-col gap-1">
+            <button id="btnReset" type="button" class="rounded border border-line bg-card px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-slate-200 transition hover:border-rose-400/50 hover:text-rose-300">
+              <span data-i18n="btnResetMatrix">옵션 초기화</span>
+            </button>
+            <button id="btnResetTargets" type="button" class="rounded border border-line bg-card px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-slate-300 transition hover:border-amber-400/50 hover:text-amber-200">
+              <span data-i18n="btnResetTargets">목표 초기화</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -255,7 +623,7 @@
 
           <div id="selectedAffixList" class="mt-3 space-y-2 text-xs"></div>
 
-          <div class="mt-4 flex items-center justify-between border-t border-lineSoft pt-3">
+          <div class="mt-3.5 flex items-center justify-between border-t border-lineSoft pt-3">
             <span id="graduatedCountText" class="text-[10px] text-muted">졸업 완료: 0 / 8</span>
             <button id="btnCopyList" type="button" class="text-[11px] font-medium text-muted transition hover:text-gold" data-i18n="copyList">목록 복사</button>
           </div>
@@ -264,18 +632,18 @@
 
       <!-- Right: 8-Slot Gear Affix Matrix Table -->
       <section class="min-w-0">
-        <div class="rounded-lg border border-line bg-panel shadow-lg">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-lineSoft px-4 py-2.5">
+        <div class="rounded-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-t-lg border border-line border-b-lineSoft bg-panel px-4 py-2.5 shadow-lg">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs font-semibold text-slate-200" data-i18n="matrixTitle">조율 옵션 선택 표</span>
               <span class="rounded bg-card px-1.5 py-0.5 text-[10px] text-muted" data-i18n="matrixRule">부위당 최대 5개</span>
               <span class="rounded border border-amber-400/25 bg-amber-400/10 px-1.5 py-0.5 text-[10px] text-amber-200/90" data-i18n="matrixSingle2Rule">타속 외 동일 부위 2/2는 1종만 가능</span>
             </div>
-            <span class="text-[11px] text-muted" data-i18n="matrixHint">좌클릭 +1 · 우클릭 -1</span>
+            <span class="text-[11px] text-muted" data-i18n="matrixHint">좌클릭 +1 · 우클릭 -1 · 휠클릭 전율중</span>
           </div>
 
           <div class="overflow-x-auto">
-            <table class="w-full min-w-[780px] border-collapse text-xs">
+            <table id="matrixTable" class="w-full min-w-[780px] border-collapse text-xs">
               <thead>
                 <tr id="matrixGraduateRow" class="border-b border-lineSoft bg-[#10141c]"></tr>
                 <tr id="matrixHeaderRow" class="border-b border-line bg-[#141923]"></tr>
@@ -375,6 +743,12 @@
           toastBackupSaved: '전체 백업 파일(.json)이 저장되었습니다.',
           toastBackupLoaded: '전체 백업 파일을 불러왔습니다.',
           btnReset: '초기화',
+          btnResetMatrix: '옵션 초기화',
+          btnResetTargets: '목표 초기화',
+          resetBothTitle: '옵션과 목표 동시 초기화 (졸업 부위 유지)',
+          toastResetTargets: '이 페이지의 목표 개수가 초기화되었습니다.',
+          toastResetBothAll: '이 페이지의 옵션과 목표가 모두 초기화되었습니다.',
+          toastResetBothKeepLocked: (n) => `옵션과 목표를 초기화했습니다 (졸업 ${n}개 유지).`,
           renameBtn: '이름 변경',
           renameModalTitle: '페이지 이름 변경',
           addPageTitle: '새 페이지 추가',
@@ -390,17 +764,36 @@
           matrixTitle: '조율 옵션 선택 표',
           matrixRule: '부위당 최대 5개',
           matrixSingle2Rule: '타속 외 동일 부위 2/2는 1종만 가능',
-          matrixHint: '좌클릭 +1 · 우클릭 -1',
+          matrixHint: '좌클릭 +1 · 우클릭 -1 · 휠클릭 전율중',
+          toastRerollExists: '이 부위에 이미 전율 중인 옵션이 있습니다. 휠 클릭으로 먼저 취소해 주세요.',
+          toastRerollNeedSelected: '먼저 해당 옵션을 선택한 뒤 전율 중으로 표시해 주세요.',
           lockColHeader: '잠금 상태',
           affixColHeader: '옵션',
           targetColLabel: '목표',
           targetTitle: '클릭해 입력 · 마우스 휠로 증감',
           targetShort: (n) => `${n}개 부족`,
           targetMet: '달성',
+          targetMaxBtn: '최대',
+          targetMaxTitle: '이 옵션 목표치를 허용 최대치로 채우기 (총합 40 제한)',
+          btnTargetPresetMax: '최대외공 목표',
+          bothMaxTitle: '최대외공 프리셋 + 최대외공 목표 동시 적용',
+          bothMinTitle: '최소외공 프리셋 + 최소외공 목표 동시 적용',
+          toastBothApplied: (name, kept) => kept > 0 ? `「${name}」 프리셋과 목표 동시 적용 (졸업 ${kept}개 유지).` : `「${name}」 프리셋과 목표 동시 적용 완료.`,
+          btnTargetPresetMin: '최소외공 목표',
+          btnTargetPresetSync: '목표 동기화',
+          targetCountLabel: (cur, tgt) => `선택 ${cur} · 목표 ${tgt}/40`,
+          toastTargetCap40: '목표 옵션 총합은 최대 40개까지만 설정할 수 있습니다.',
+          toastTargetPresetApplied: (name) => `「${name}」 목표 개수가 적용되었습니다.`,
+          toastTargetSynced: '현재 선택된 옵션 수량으로 목표 개수가 동기화되었습니다.',
           summarySimpleHeading: '선택된 옵션 집계',
           summaryTargetHeading: '목표 달성 현황',
           summarySimpleEmpty: '선택된 옵션이 없습니다.',
           summaryTargetEmpty: '설정된 목표 개수가 없습니다.',
+          equivHeading: '등가 옵션',
+          equivRule1: '내공 ⇄ 최대 자속',
+          equivRule2: '최대 자속 ⇄ 최소 타속',
+          equivRule3: '최대 자속 ⇄ 최소 자속',
+          equivTriHint: '1번은 독립 적용 · 2·3번 동시 활성화 시 3종 등가',
           tabDblClickTitle: '더블클릭해 이름 변경',
           unitCount: '개',
           gradBtn: '졸업',
@@ -459,6 +852,12 @@
           toastBackupSaved: '已下載完整備份檔案（.json）。',
           toastBackupLoaded: '已匯入完整備份檔案。',
           btnReset: '重置',
+          btnResetMatrix: '重置詞條',
+          btnResetTargets: '重置期望',
+          resetBothTitle: '同時重置詞條與期望（保留已畢業部位）',
+          toastResetTargets: '已清空此頁面的所有期望數量。',
+          toastResetBothAll: '已清空此頁面的詞條與期望數量。',
+          toastResetBothKeepLocked: (n) => `已重置未鎖定詞條與期望（保留 ${n} 個已畢業部位）。`,
           renameBtn: '重新命名',
           renameModalTitle: '修改頁面名稱',
           addPageTitle: '新增頁面',
@@ -474,17 +873,36 @@
           matrixTitle: '詞條選擇表',
           matrixRule: '每部位最多 5 條',
           matrixSingle2Rule: '同部位非外屬僅限 1 項 2/2',
-          matrixHint: '左鍵 +1 · 右鍵 -1',
+          matrixHint: '左鍵 +1 · 右鍵 -1 · 中鍵 轉律中',
+          toastRerollExists: '該部位已有轉律中詞條，請先按滾輪取消後再選另一個。',
+          toastRerollNeedSelected: '請先選擇該詞條後，再標記為轉律中。',
           lockColHeader: '鎖定狀態',
           affixColHeader: '詞條',
           targetColLabel: '期望',
           targetTitle: '點擊輸入 · 滾輪上下調整',
           targetShort: (n) => `缺${n}`,
           targetMet: '已達',
+          targetMaxBtn: '點滿',
+          targetMaxTitle: '一鍵將此期望詞條點滿（總上限 40）',
+          btnTargetPresetMax: '大外期望',
+          bothMaxTitle: '同時套用大外預設 + 大外期望',
+          bothMinTitle: '同時套用小外預設 + 小外期望',
+          toastBothApplied: (name, kept) => kept > 0 ? `已同時套用「${name}」預設與期望（保留 ${kept} 個已畢業部位）。` : `已同時套用「${name}」預設與期望。`,
+          btnTargetPresetMin: '小外期望',
+          btnTargetPresetSync: '同步期望',
+          targetCountLabel: (cur, tgt) => `已選 ${cur} · 期望 ${tgt}/40`,
+          toastTargetCap40: '期望詞條總數已達上限 (40/40)。',
+          toastTargetPresetApplied: (name) => `已套用「${name}」期望詞條。`,
+          toastTargetSynced: '已將期望詞條同步為當前選擇數量。',
           summarySimpleHeading: '已選詞條統計',
           summaryTargetHeading: '期望達成進度',
           summarySimpleEmpty: '尚未選擇任何詞條。',
           summaryTargetEmpty: '尚未設定任何期望數量。',
+          equivHeading: '等效詞條',
+          equivRule1: '勁 ⇄ 大鳴金/本屬',
+          equivRule2: '大本屬 ⇄ 小外屬',
+          equivRule3: '大本屬 ⇄ 小本屬',
+          equivTriHint: '第 1 組獨立不連動；2、3 同時啟用時三者等效',
           tabDblClickTitle: '雙擊修改名稱',
           unitCount: '條',
           gradBtn: '畢業',
@@ -575,14 +993,80 @@
         return tg;
       }
 
+      const MAX_TOTAL_TARGETS = 40;
+
+      function getTotalTargets(targetsObj, excludeRowId = null) {
+        if (!targetsObj) return 0;
+        let sum = 0;
+        for (const r of AFFIX_ROWS) {
+          if (r.id === excludeRowId) continue;
+          sum += Math.max(0, Math.floor(Number(targetsObj[r.id]) || 0));
+        }
+        return sum;
+      }
+
       function normalizeTargets(input) {
         const tg = createEmptyTargets();
         if (!input || typeof input !== 'object') return tg;
+        let remaining = MAX_TOTAL_TARGETS;
         AFFIX_ROWS.forEach(r => {
           const maxPossible = r.caps.reduce((a, c) => a + c, 0);
-          tg[r.id] = Math.max(0, Math.min(maxPossible, Math.floor(Number(input[r.id]) || 0)));
+          const wanted = Math.max(0, Math.min(maxPossible, Math.floor(Number(input[r.id]) || 0)));
+          const clamped = Math.min(wanted, remaining);
+          tg[r.id] = clamped;
+          remaining -= clamped;
         });
         return tg;
+      }
+
+      function createEmptyEquiv() {
+        return { jingMain: false, mainMinOther: false, mainMinMain: false };
+      }
+
+      function normalizeEquiv(input) {
+        const d = createEmptyEquiv();
+        if (!input || typeof input !== 'object') return d;
+        return {
+          jingMain: Boolean(input.jingMain),
+          mainMinOther: Boolean(input.mainMinOther),
+          mainMinMain: Boolean(input.mainMinMain),
+        };
+      }
+
+      // Rule 1 (勁 ⇄ 大本屬) is strictly independent and NEVER chains with Rules 2 & 3.
+      // Rules 2 & 3 (大本屬 ⇄ 小外屬, 大本屬 ⇄ 小本屬) chain into a 3-way group when both are enabled.
+      function getEquivGroup(equiv, rowId) {
+        const eq = equiv || {};
+        const set = new Set([rowId]);
+
+        // Independent pair: jing <-> maxMainElem
+        if (eq.jingMain) {
+          if (rowId === 'jing') set.add('maxMainElem');
+          if (rowId === 'maxMainElem') set.add('jing');
+        }
+
+        // Separate 2/3 group (never pulls in jing)
+        if (rowId === 'maxMainElem') {
+          if (eq.mainMinOther) set.add('minOtherElem');
+          if (eq.mainMinMain) set.add('minMainElem');
+        } else if (rowId === 'minOtherElem') {
+          if (eq.mainMinOther) set.add('maxMainElem');
+          if (eq.mainMinOther && eq.mainMinMain) set.add('minMainElem');
+        } else if (rowId === 'minMainElem') {
+          if (eq.mainMinMain) set.add('maxMainElem');
+          if (eq.mainMinOther && eq.mainMinMain) set.add('minOtherElem');
+        }
+
+        return Array.from(set);
+      }
+
+      function getEffectiveRowCount(page, rowId) {
+        const group = getEquivGroup(page.equiv, rowId);
+        let sum = 0;
+        for (const id of group) {
+          sum += (page.matrix[id] || []).reduce((a, c) => a + (c || 0), 0);
+        }
+        return sum;
       }
 
       function createPage(index, customName = null) {
@@ -591,7 +1075,9 @@
           name: customName, // null => display localized defaultPageName(index + 1)
           matrix: createEmptyMatrix(),
           locked: createEmptyLocks(),
+          reroll: createEmptyReroll(),
           targets: createEmptyTargets(),
+          equiv: createEmptyEquiv(),
         };
       }
 
@@ -619,6 +1105,21 @@
           }
         }
         return m;
+      }
+
+      function createEmptyReroll() {
+        return Array(SLOTS.length).fill(null);
+      }
+
+      function normalizeReroll(input) {
+        const res = createEmptyReroll();
+        if (!Array.isArray(input)) return res;
+        const validIds = new Set(AFFIX_ROWS.map(r => r.id));
+        for (let col = 0; col < SLOTS.length; col++) {
+          const val = input[col];
+          res[col] = (typeof val === 'string' && validIds.has(val)) ? val : null;
+        }
+        return res;
       }
 
       function normalizeLocks(input, matrix) {
@@ -661,7 +1162,9 @@
                     name: typeof p.name === 'string' && p.name.trim() ? p.name.trim() : null,
                     matrix,
                     locked: normalizeLocks(p.locked, matrix),
+                    reroll: normalizeReroll(p.reroll),
                     targets: normalizeTargets(p.targets),
+                    equiv: normalizeEquiv(p.equiv),
                   };
                 })
               : [];
@@ -792,10 +1295,11 @@
         for (const r of AFFIX_ROWS) {
           const arr = page.matrix[r.id] || [];
           const count = arr.reduce((a, c) => a + (c || 0), 0);
+          const effCount = getEffectiveRowCount(page, r.id);
           const target = Number(targets[r.id]) || 0;
           total += count;
           if (count > 0 || target > 0) {
-            rows.push({ row: r, count, target });
+            rows.push({ row: r, count, effCount, target });
           }
         }
         return { rows, total };
@@ -811,6 +1315,9 @@
         });
         document.getElementById('presetNameInput').placeholder = dict.presetPlaceholder;
         document.getElementById('btnAddPage').title = dict.addPageTitle;
+        document.getElementById('btnBothMax').title = dict.bothMaxTitle;
+        document.getElementById('btnBothMin').title = dict.bothMinTitle;
+        document.getElementById('btnResetBoth').title = dict.resetBothTitle;
 
         const koBtn = document.getElementById('langKoBtn');
         const zhBtn = document.getElementById('langZhBtn');
@@ -897,10 +1404,13 @@
             </div>
           `;
 
-        const renderTargetCard = ({ row, count, target }) => {
-          const needMore = target > count;
+        const renderTargetCard = ({ row, count, effCount, target }) => {
+          const hasBonus = effCount > count;
+          const displayCount = hasBonus ? `${effCount}` : `${count}`;
+          const bonusMark = hasBonus ? `<span class="text-[9px] text-gold/80" title="+${effCount - count}">≈</span>` : '';
+          const needMore = target > effCount;
           const badge = needMore
-            ? `<span class="shrink-0 rounded border border-amber-400/40 bg-amber-400/12 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300 tabular-nums">${dict.targetShort(target - count)}</span>`
+            ? `<span class="shrink-0 rounded border border-amber-400/40 bg-amber-400/12 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300 tabular-nums">${dict.targetShort(target - effCount)}</span>`
             : `<span class="shrink-0 rounded border border-emerald-400/35 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">${dict.targetMet}</span>`;
 
           return `
@@ -909,7 +1419,7 @@
                 <span class="whitespace-nowrap text-[12px] font-medium text-slate-100">${rowName(row)}</span>
                 ${badge}
               </div>
-              <span class="shrink-0 rounded bg-gold/15 px-1.5 py-0.5 font-mono text-[11px] font-bold leading-none text-gold tabular-nums">${count}/${target}</span>
+              <span class="shrink-0 rounded bg-gold/15 px-1.5 py-0.5 font-mono text-[11px] font-bold leading-none text-gold tabular-nums">${bonusMark}${displayCount}/${target}</span>
             </div>
           `;
         };
@@ -926,11 +1436,13 @@
           </div>
         `;
 
+        const totalTargetCount = getTotalTargets(page.targets);
+        const totalSelectedForTargets = targetRows.reduce((s, x) => s + x.count, 0);
         const targetSection = `
           <div class="mt-2.5 rounded-md border border-amber-400/25 bg-[#161922] p-2">
-            <div class="mb-1.5 flex items-center justify-between px-0.5">
+            <div class="mb-1.5 flex flex-wrap items-center justify-between gap-1 px-0.5">
               <span class="text-[11px] font-semibold text-amber-300">${dict.summaryTargetHeading}</span>
-              <span class="font-mono text-[10px] text-amber-200/80 tabular-nums">${targetRows.length}</span>
+              <span class="font-mono text-[10px] font-medium ${totalTargetCount >= MAX_TOTAL_TARGETS ? 'text-amber-300 font-bold' : 'text-amber-200/80'} tabular-nums">${dict.targetCountLabel(totalSelectedForTargets, totalTargetCount)}</span>
             </div>
             <div class="space-y-1">
               ${targetRows.length ? targetRows.map(renderTargetCard).join('') : `<div class="rounded border border-dashed border-lineSoft px-2 py-3 text-center text-[10px] text-faint">${dict.summaryTargetEmpty}</div>`}
@@ -940,9 +1452,52 @@
 
         listEl.innerHTML = simpleSection + targetSection;
 
+        // Render 等效詞條 inline clickable arrow buttons in top action bar
+        const eq = page.equiv || createEmptyEquiv();
+        const isZh = state.lang === 'zh';
+        const triActive = eq.mainMinOther && eq.mainMinMain;
+        const lbl = isZh
+          ? { jing: '勁', mainFull: '大鳴金/本屬', mainShort: '大本屬', minOther: '小外屬', minMain: '小本屬' }
+          : { jing: '내공', mainFull: '최대 자속', mainShort: '최대 자속', minOther: '최소 타속', minMain: '최소 자속' };
+        const txtCls = (active) => active ? 'text-gold font-semibold' : 'text-slate-400';
+
+        document.getElementById('equivRulesPanel').innerHTML = `
+          <div class="flex items-center gap-1.5 text-[11px] leading-none whitespace-nowrap" title="${dict.equivHeading}">
+            <span class="${txtCls(eq.jingMain)}">${lbl.jing}</span>
+            <button
+              type="button"
+              data-toggle-equiv="jingMain"
+              aria-pressed="${eq.jingMain ? 'true' : 'false'}"
+              title="${dict.equivRule1}"
+              class="equiv-arrow-btn${eq.jingMain ? ' is-on' : ''}"
+            >⇄</button>
+            <span class="${txtCls(eq.jingMain)}">${lbl.mainFull}</span>
+          </div>
+          <div class="flex items-center gap-1 text-[11px] leading-none whitespace-nowrap" title="${dict.equivTriHint}">
+            <span class="${txtCls(eq.mainMinOther)}">${lbl.minOther}</span>
+            <button
+              type="button"
+              data-toggle-equiv="mainMinOther"
+              aria-pressed="${eq.mainMinOther ? 'true' : 'false'}"
+              title="${dict.equivRule2}"
+              class="equiv-arrow-btn${eq.mainMinOther ? ' is-on' : ''}"
+            >⇄</button>
+            <span class="${txtCls(eq.mainMinOther || eq.mainMinMain)}">${lbl.mainShort}</span>
+            <button
+              type="button"
+              data-toggle-equiv="mainMinMain"
+              aria-pressed="${eq.mainMinMain ? 'true' : 'false'}"
+              title="${dict.equivRule3}"
+              class="equiv-arrow-btn${eq.mainMinMain ? ' is-on' : ''}"
+            >⇄</button>
+            <span class="${txtCls(eq.mainMinMain)}">${lbl.minMain}</span>
+            ${triActive ? `<span class="ml-0.5 rounded bg-gold/20 px-1 py-0.5 text-[9px] font-bold leading-none text-gold">3⇄</span>` : ''}
+          </div>
+        `;
+
         // Top Graduate Row
         const gradHtml = [
-          `<th class="sticky-col w-72 px-3 py-2 text-left text-[10px] font-medium text-faint">${dict.lockColHeader}</th>`,
+          `<th class="sticky-col w-[360px] px-3 py-2 text-left text-[10px] font-medium text-faint">${dict.lockColHeader}</th>`,
           ...SLOTS.map((slot, idx) => {
             const used = getSlotUsed(page, idx);
             const isLocked = Boolean(page.locked[idx]);
@@ -974,7 +1529,7 @@
 
         // Column Header Row
         const headerHtml = [
-          `<th class="sticky-col w-72 px-3 py-2.5 text-left text-[11px] font-semibold text-muted"><div class="flex items-center justify-between gap-2"><span>${dict.affixColHeader}</span><span class="text-[10px] font-normal text-amber-200/80">${dict.targetColLabel}</span></div></th>`,
+          `<th class="sticky-col w-[360px] px-3 py-2.5 text-left text-[11px] font-semibold text-muted"><div class="flex items-center justify-between gap-2"><span class="min-w-0 flex-1">${dict.affixColHeader}</span><div class="flex shrink-0 items-center"><div class="w-[118px] border-r border-lineSoft pr-2 text-center text-[10px] font-semibold text-amber-200/90">${dict.targetColLabel}</div><div class="w-[92px] pl-2 text-center text-[10px] font-normal text-faint"></div></div></div></th>`,
           ...SLOTS.map((slot, idx) => {
             const used = getSlotUsed(page, idx);
             const isFull = used >= 5;
@@ -989,8 +1544,37 @@
         ].join('');
         document.getElementById('matrixHeaderRow').innerHTML = headerHtml;
 
+        // Dynamic auto-recess rules:
+        // Base recessed: minMainElem, maxOtherElem, minOtherElem
+        // If BOTH maxPhys >= 4 AND minPhys >= 4: disable both auto-recess rules
+        // If only maxPhys >= 4: auto-recess minPhys, plus (min, precision, crit) unless any of those 3 is selected
+        // If only minPhys >= 4: auto-recess maxPhys, jing, shi, affinity
+        const getRowTotal = (id) => (page.matrix[id] || []).reduce((a, c) => a + (c || 0), 0);
+        const recessedSet = new Set(['minMainElem', 'maxOtherElem', 'minOtherElem']);
+        const isMaxOuterHigh = getRowTotal('maxPhys') >= 4;
+        const isMinOuterHigh = getRowTotal('minPhys') >= 4;
+        if (!(isMaxOuterHigh && isMinOuterHigh)) {
+          if (isMaxOuterHigh) {
+            recessedSet.add('minPhys');
+            const anyCritGroup = getRowTotal('crit') > 0 || getRowTotal('precision') > 0 || getRowTotal('min') > 0;
+            if (!anyCritGroup) {
+              recessedSet.add('min');
+              recessedSet.add('precision');
+              recessedSet.add('crit');
+            }
+          }
+          if (isMinOuterHigh) {
+            recessedSet.add('maxPhys');
+            recessedSet.add('jing');
+            recessedSet.add('shi');
+            recessedSet.add('affinity');
+          }
+        }
+        const canAnimateRecess = window.__lastRecessPageId === page.id && window.__lastRecessedSet instanceof Set;
+        const prevRecessedSet = canAnimateRecess ? window.__lastRecessedSet : recessedSet;
+
         // Matrix Body
-        const bodyHtml = AFFIX_ROWS.map(row => {
+        const bodyHtml = AFFIX_ROWS.map((row, rowIdx) => {
           const arr = page.matrix[row.id];
           const rowSum = arr.reduce((a, c) => a + (c || 0), 0);
           const rowMaxEff = row.caps.reduce((a, cap, col) => a + getEffectiveCap(page, row, col), 0);
@@ -1002,7 +1586,8 @@
           if (rawTarget > rowMaxEff && page.targets) {
             page.targets[row.id] = targetVal;
           }
-          const needsMore = targetVal > rowSum;
+          const effRowSum = getEffectiveRowCount(page, row.id);
+          const needsMore = targetVal > effRowSum;
 
           const cells = row.caps.map((cap, colIdx) => {
             const cur = arr[colIdx] || 0;
@@ -1022,8 +1607,18 @@
               cls = 'bg-cell border-line text-slate-300 hover:bg-cellHover hover:border-slate-500';
             }
 
+            const isDivineColPreferred = (row.id !== 'divinePower')
+              ? true
+              : (targetVal === 5
+                  ? [0, 2, 3, 6, 7].includes(colIdx)
+                  : (targetVal === 6
+                      ? [0, 1, 2, 3, 6, 7].includes(colIdx)
+                      : true));
+
+            const isReroll = Array.isArray(page.reroll) && page.reroll[colIdx] === row.id;
             if (isBlockedByFullCol) cls += ' col-full-disabled';
-            else if (needsMore && canPickMore) cls += ' matrix-cell-needed';
+            else if (needsMore && canPickMore && isDivineColPreferred) cls += ' matrix-cell-needed';
+            if (isReroll) cls += ' matrix-cell-reroll';
             if (isLocked) cls += ' col-locked-cell';
 
             const cellTitle = isLocked
@@ -1031,12 +1626,12 @@
               : (isBlockedByFullCol ? dict.toastSlotFull(slotName(SLOTS[colIdx])) : (restrictedByOther2 ? dict.cellRestrictedTitle : ''));
 
             return `
-              <td class="px-1 py-1">
+              <td class="px-1 py-1" data-cell-affix="${row.id}" data-cell-col="${colIdx}">
                 <button
                   type="button"
                   data-affix="${row.id}"
                   data-col="${colIdx}"
-                  ${(isLocked || isBlockedByFullCol) ? 'disabled' : ''}
+                  ${(isLocked || isBlockedByFullCol) ? 'aria-disabled="true"' : ''}
                   title="${cellTitle}"
                   class="matrix-cell flex h-9 w-full items-center justify-center rounded border font-mono text-xs font-medium tabular-nums ${cls}"
                 >${cur}/${effCap}</button>
@@ -1046,45 +1641,72 @@
 
           const labelTitle = state.lang === 'ko' && row.tipKo ? ` title="${row.tipKo}"` : '';
 
+          const isRecessed = recessedSet.has(row.id);
+          const prevRecessed = rowIdx > 0 ? recessedSet.has(AFFIX_ROWS[rowIdx - 1].id) : false;
+          const nextRecessed = rowIdx < AFFIX_ROWS.length - 1 ? recessedSet.has(AFFIX_ROWS[rowIdx + 1].id) : false;
+          const wasRecessed = prevRecessedSet.has(row.id);
+          let animCls = '';
+          if (canAnimateRecess && isRecessed !== wasRecessed) {
+            animCls = isRecessed ? ' anim-recess-in' : ' anim-recess-out';
+          }
+          const isElevatedEdge = !isRecessed && nextRecessed;
+          const isElevatedTop = !isRecessed && prevRecessed;
+          const isRecessedFirst = isRecessed && !prevRecessed;
+          const isRecessedLast = isRecessed && !nextRecessed;
+          const trClass = isRecessed
+            ? `row-recessed${isRecessedFirst ? ' row-recessed-first' : ''}${isRecessedLast ? ' row-recessed-last' : ''}${animCls}`
+            : `matrix-row-elevated${isElevatedEdge ? ' matrix-row-elevated-edge' : ''}${isElevatedTop ? ' matrix-row-elevated-top' : ''}${animCls} hover:bg-white/[0.015]`;
+
           return `
-            <tr class="hover:bg-white/[0.015]">
+            <tr data-row-id="${row.id}" class="${trClass}">
               <td class="sticky-col px-3 py-1.5">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex min-w-0 items-center gap-1.5">
-                    <span${labelTitle} class="whitespace-nowrap text-xs font-medium ${row.exempt ? 'text-sky-200' : 'text-slate-200'}">${rowName(row)}</span>
+                    <span${labelTitle} class="row-name-text whitespace-nowrap text-xs font-medium ${row.exempt ? 'text-sky-200' : 'text-slate-200'}">${rowName(row)}</span>
                   </div>
-                  <div class="flex shrink-0 items-center gap-1.5">
-                    <!-- Target / Desired count stepper (- [input] + with mouse wheel) -->
-                    <div class="flex items-center rounded border ${needsMore ? 'border-amber-400/55 bg-amber-400/10' : 'border-line bg-card'}" title="${dict.targetTitle}">
+                  <div class="flex shrink-0 items-center">
+                    <!-- Target group: - [input] + and 點滿/최대 -->
+                    <div class="flex w-[118px] items-center justify-end gap-1 border-r border-lineSoft pr-2">
+                      <div class="flex items-center rounded border ${needsMore ? 'border-amber-400/55 bg-amber-400/10' : 'border-line bg-card'}" title="${dict.targetTitle}">
+                        <button
+                          type="button"
+                          data-target-dec="${row.id}"
+                          class="flex h-6 w-5 items-center justify-center text-xs text-muted transition hover:text-gold"
+                        >-</button>
+                        <input
+                          type="number"
+                          min="0"
+                          max="${rowMaxEff}"
+                          value="${targetVal}"
+                          data-target-input="${row.id}"
+                          class="target-input h-6 w-7 bg-transparent text-center font-mono text-[11px] font-semibold tabular-nums outline-none ${needsMore ? 'text-amber-300' : (targetVal > 0 ? 'text-emerald-300' : 'text-slate-300')}"
+                        />
+                        <button
+                          type="button"
+                          data-target-inc="${row.id}"
+                          class="flex h-6 w-5 items-center justify-center text-xs text-muted transition hover:text-gold"
+                        >+</button>
+                      </div>
                       <button
                         type="button"
-                        data-target-dec="${row.id}"
-                        class="flex h-6 w-5 items-center justify-center text-xs text-muted transition hover:text-gold"
-                      >-</button>
-                      <input
-                        type="number"
-                        min="0"
-                        max="${rowMaxEff}"
-                        value="${targetVal}"
-                        data-target-input="${row.id}"
-                        class="target-input h-6 w-7 bg-transparent text-center font-mono text-[11px] font-semibold tabular-nums outline-none ${needsMore ? 'text-amber-300' : (targetVal > 0 ? 'text-emerald-300' : 'text-slate-300')}"
-                      />
-                      <button
-                        type="button"
-                        data-target-inc="${row.id}"
-                        class="flex h-6 w-5 items-center justify-center text-xs text-muted transition hover:text-gold"
-                      >+</button>
+                        data-target-max="${row.id}"
+                        title="${dict.targetMaxTitle}"
+                        class="rounded border px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap transition ${targetVal > 0 && (row.id === 'divinePower' ? targetVal === 5 : targetVal >= Math.min(rowMaxEff, targetVal + Math.max(0, MAX_TOTAL_TARGETS - getTotalTargets(page.targets)))) ? 'border-amber-400/70 bg-amber-400/20 text-amber-300' : 'border-line bg-card text-muted hover:border-amber-400/50 hover:text-amber-200'}"
+                      >${dict.targetMaxBtn}</button>
                     </div>
-                    <button
-                      type="button"
-                      data-select-all="${row.id}"
-                      class="rounded border px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap transition ${isAllMax ? 'border-gold/70 bg-gold/20 text-gold' : 'border-line bg-card text-muted hover:border-gold/50 hover:text-gold'}"
-                    >${dict.selectAllBtn}</button>
-                    <button
-                      type="button"
-                      data-select-none="${row.id}"
-                      class="rounded border px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap transition ${isEmpty ? 'border-lineSoft bg-panel text-faint' : 'border-line bg-card text-muted hover:border-rose-400/50 hover:text-rose-300'}"
-                    >${dict.selectNoneBtn}</button>
+                    <!-- Row action group: 全選/全不選 -->
+                    <div class="flex w-[92px] items-center justify-end gap-1 pl-2">
+                      <button
+                        type="button"
+                        data-select-all="${row.id}"
+                        class="rounded border px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap transition ${isAllMax ? 'border-gold/70 bg-gold/20 text-gold' : 'border-line bg-card text-muted hover:border-gold/50 hover:text-gold'}"
+                      >${dict.selectAllBtn}</button>
+                      <button
+                        type="button"
+                        data-select-none="${row.id}"
+                        class="rounded border px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap transition ${isEmpty ? 'border-lineSoft bg-panel text-faint' : 'border-line bg-card text-muted hover:border-rose-400/50 hover:text-rose-300'}"
+                      >${dict.selectNoneBtn}</button>
+                    </div>
                   </div>
                 </div>
               </td>
@@ -1093,6 +1715,8 @@
           `;
         }).join('');
         document.getElementById('matrixBody').innerHTML = bodyHtml;
+        window.__lastRecessPageId = page.id;
+        window.__lastRecessedSet = recessedSet;
       }
 
       // Page Tabs Clicks (switch / delete extra page)
@@ -1155,6 +1779,18 @@
           showToast(T().toastPageDeleted(removedName));
         }
         closeDeletePageModal();
+      });
+
+      // Equivalence Rules toggle switches
+      document.getElementById('equivRulesPanel').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-toggle-equiv]');
+        if (!btn) return;
+        const key = btn.getAttribute('data-toggle-equiv');
+        const page = getActivePage();
+        if (!page.equiv) page.equiv = createEmptyEquiv();
+        page.equiv[key] = !page.equiv[key];
+        saveState();
+        renderAll();
       });
 
       // Add New Page (+)
@@ -1242,7 +1878,13 @@
         const row = AFFIX_ROWS.find(r => r.id === affixId);
         if (!row) return;
         const maxEff = row.caps.reduce((a, cap, col) => a + getEffectiveCap(page, row, col), 0);
-        const clamped = Math.max(0, Math.min(maxEff, Math.floor(Number(nextVal) || 0)));
+        const otherSum = getTotalTargets(page.targets, affixId);
+        const maxByTotal = Math.max(0, MAX_TOTAL_TARGETS - otherSum);
+        const wanted = Math.max(0, Math.floor(Number(nextVal) || 0));
+        const clamped = Math.min(wanted, maxEff, maxByTotal);
+        if (wanted > maxByTotal && maxByTotal < maxEff) {
+          showToast(T().toastTargetCap40, 'warn');
+        }
         page.targets[affixId] = clamped;
         saveState();
         renderAll();
@@ -1279,6 +1921,29 @@
           const affixId = incBtn.getAttribute('data-target-inc');
           const page = getActivePage();
           setRowTarget(affixId, Number((page.targets && page.targets[affixId]) || 0) + 1);
+          return;
+        }
+        const maxTargetBtn = e.target.closest('button[data-target-max]');
+        if (maxTargetBtn) {
+          const affixId = maxTargetBtn.getAttribute('data-target-max');
+          const page = getActivePage();
+          if (!page.targets) page.targets = createEmptyTargets();
+          const row = AFFIX_ROWS.find(r => r.id === affixId);
+          if (!row) return;
+          const maxEff = row.caps.reduce((a, cap, col) => a + getEffectiveCap(page, row, col), 0);
+          const otherSum = getTotalTargets(page.targets, affixId);
+          const baseMax = affixId === 'divinePower' ? 5 : maxEff;
+          const maxAllowed = Math.min(baseMax, maxEff, Math.max(0, MAX_TOTAL_TARGETS - otherSum));
+          const cur = Number(page.targets[affixId] || 0);
+          if (maxAllowed === 0 && cur === 0) {
+            showToast(T().toastTargetCap40, 'warn');
+            return;
+          }
+          if (affixId === 'divinePower') {
+            setRowTarget(affixId, cur === maxAllowed ? 0 : maxAllowed);
+          } else {
+            setRowTarget(affixId, cur >= maxAllowed ? 0 : maxAllowed);
+          }
           return;
         }
         const page = getActivePage();
@@ -1323,6 +1988,7 @@
               continue;
             }
             page.matrix[affixId][col] = 0;
+              if (Array.isArray(page.reroll) && page.reroll[col] === affixId) page.reroll[col] = null;
           }
           saveState();
           renderAll();
@@ -1345,9 +2011,11 @@
 
         if (cur >= row.caps[col]) {
           page.matrix[affixId][col] = 0;
+              if (Array.isArray(page.reroll) && page.reroll[col] === affixId) page.reroll[col] = null;
         } else if (cur >= effCap) {
           showToast(dict.toastSingle2Warn(slotName(SLOTS[col])), 'warn');
           page.matrix[affixId][col] = 0;
+              if (Array.isArray(page.reroll) && page.reroll[col] === affixId) page.reroll[col] = null;
         } else if (used >= 5) {
           showToast(dict.toastSlotFull(slotName(SLOTS[col])), 'warn');
           return;
@@ -1356,6 +2024,38 @@
         }
         saveState();
         renderAll();
+      });
+
+      // Matrix Middle-click (toggle purple reroll marker, max 1 per slot column)
+      matrixBody.addEventListener('mousedown', (e) => {
+        if (e.button !== 1) return;
+        const td = e.target.closest('td[data-cell-affix]');
+        if (!td) return;
+        e.preventDefault();
+        const page = getActivePage();
+        if (!Array.isArray(page.reroll)) page.reroll = createEmptyReroll();
+        const affixId = td.getAttribute('data-cell-affix');
+        const col = Number(td.getAttribute('data-cell-col'));
+        const currentReroll = page.reroll[col];
+        const curCount = (page.matrix[affixId] && page.matrix[affixId][col]) || 0;
+        if (currentReroll === affixId) {
+          page.reroll[col] = null;
+        } else if (curCount <= 0) {
+          showToast(T().toastRerollNeedSelected, 'warn');
+          return;
+        } else if (currentReroll !== null) {
+          showToast(T().toastRerollExists, 'warn');
+          return;
+        } else {
+          page.reroll[col] = affixId;
+        }
+        saveState();
+        renderAll();
+      });
+
+      matrixBody.addEventListener('auxclick', (e) => {
+        if (e.button !== 1) return;
+        if (e.target.closest('td[data-cell-affix]')) e.preventDefault();
       });
 
       // Matrix Right-click (-1)
@@ -1373,6 +2073,9 @@
         const cur = page.matrix[affixId][col] || 0;
         if (cur > 0) {
           page.matrix[affixId][col] = cur - 1;
+        if (page.matrix[affixId][col] === 0 && Array.isArray(page.reroll) && page.reroll[col] === affixId) {
+          page.reroll[col] = null;
+        }
           saveState();
           renderAll();
         }
@@ -1411,6 +2114,67 @@
         applyQuickPreset(T().presetMinName, m);
       });
 
+      function applyTargetPreset(name, targetMap) {
+        const page = getActivePage();
+        page.targets = normalizeTargets(targetMap);
+        saveState();
+        renderAll();
+        showToast(T().toastTargetPresetApplied(name), 'ok');
+      }
+
+      document.getElementById('btnTargetPresetMax').addEventListener('click', () => {
+        applyTargetPreset(T().btnTargetPresetMax, { maxPhys: 12, jing: 10, shi: 8, divinePower: 5 });
+      });
+
+      document.getElementById('btnTargetPresetMin').addEventListener('click', () => {
+        applyTargetPreset(T().btnTargetPresetMin, { minPhys: 12, min: 8, maxMainElem: 8, divinePower: 5 });
+      });
+
+      function applyBothPreset(name, targetMatrix, targetMap) {
+        const page = getActivePage();
+        let skippedLocked = 0;
+        for (let col = 0; col < SLOTS.length; col++) {
+          if (page.locked[col]) { skippedLocked++; continue; }
+          AFFIX_ROWS.forEach(r => {
+            page.matrix[r.id][col] = (targetMatrix[r.id] && targetMatrix[r.id][col]) || 0;
+          });
+        }
+        page.targets = normalizeTargets(targetMap);
+        saveState();
+        renderAll();
+        showToast(T().toastBothApplied(name, skippedLocked), 'ok');
+      }
+
+      document.getElementById('btnBothMax').addEventListener('click', () => {
+        const m = createEmptyMatrix();
+        m.maxPhys     = [2,2,2,2,1,1,1,1];
+        m.jing        = [1,1,1,1,1,1,2,2];
+        m.shi         = [1,1,1,1,1,1,1,1];
+        m.divinePower = [1,0,1,1,0,0,1,1];
+        applyBothPreset(T().presetMaxName, m, { maxPhys: 12, jing: 10, shi: 8, divinePower: 5 });
+      });
+
+      document.getElementById('btnBothMin').addEventListener('click', () => {
+        const m = createEmptyMatrix();
+        m.minPhys     = [2,2,2,2,1,1,1,1];
+        m.min         = [1,1,1,1,1,1,1,1];
+        m.maxMainElem = [1,1,1,1,1,1,1,1];
+        m.divinePower = [1,0,1,1,0,0,1,1];
+        applyBothPreset(T().presetMinName, m, { minPhys: 12, min: 8, maxMainElem: 8, divinePower: 5 });
+      });
+
+      document.getElementById('btnTargetSync').addEventListener('click', () => {
+        const page = getActivePage();
+        const synced = createEmptyTargets();
+        AFFIX_ROWS.forEach(r => {
+          synced[r.id] = (page.matrix[r.id] || []).reduce((a, c) => a + (c || 0), 0);
+        });
+        page.targets = normalizeTargets(synced);
+        saveState();
+        renderAll();
+        showToast(T().toastTargetSynced, 'ok');
+      });
+
       // Clear single row from left panel
       document.getElementById('selectedAffixList').addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-clear-affix]');
@@ -1424,6 +2188,7 @@
             continue;
           }
           page.matrix[id][col] = 0;
+          if (Array.isArray(page.reroll) && page.reroll[col] === id) page.reroll[col] = null;
         }
         saveState();
         renderAll();
@@ -1437,11 +2202,35 @@
         for (let col = 0; col < SLOTS.length; col++) {
           if (page.locked[col]) { skipped++; continue; }
           AFFIX_ROWS.forEach(r => { page.matrix[r.id][col] = 0; });
+          if (Array.isArray(page.reroll)) page.reroll[col] = null;
         }
         saveState();
         renderAll();
         if (skipped > 0) showToast(T().toastResetKeepLocked(skipped), 'warn');
         else showToast(T().toastResetAll);
+      });
+
+      document.getElementById('btnResetTargets').addEventListener('click', () => {
+        const page = getActivePage();
+        page.targets = createEmptyTargets();
+        saveState();
+        renderAll();
+        showToast(T().toastResetTargets);
+      });
+
+      document.getElementById('btnResetBoth').addEventListener('click', () => {
+        const page = getActivePage();
+        let skipped = 0;
+        for (let col = 0; col < SLOTS.length; col++) {
+          if (page.locked[col]) { skipped++; continue; }
+          AFFIX_ROWS.forEach(r => { page.matrix[r.id][col] = 0; });
+          if (Array.isArray(page.reroll)) page.reroll[col] = null;
+        }
+        page.targets = createEmptyTargets();
+        saveState();
+        renderAll();
+        if (skipped > 0) showToast(T().toastResetBothKeepLocked(skipped), 'warn');
+        else showToast(T().toastResetBothAll);
       });
 
       // Copy Summary List for active page
@@ -1584,6 +2373,7 @@
                   matrix,
                   locked: normalizeLocks(p.locked, matrix),
                   targets: normalizeTargets(p.targets),
+                  equiv: normalizeEquiv(p.equiv),
                 };
               });
               while (restoredPages.length < FIXED_PAGE_COUNT) {
