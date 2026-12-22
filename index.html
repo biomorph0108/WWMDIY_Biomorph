@@ -1499,13 +1499,50 @@
         return AFFIX_ROWS.reduce((sum, r) => sum + (page.targetMatrix[r.id] || []).reduce((a, c) => a + (c || 0), 0), 0);
       }
 
-      function syncTargetsFromTargetMatrix(page) {
+      // Reconcile left targets with targetMatrix only on conflict (tmSum > leftTarget).
+      // Never lower/overwrite a row whose targetMatrix count <= leftTarget.
+      // When raising a row pushes total targets past MAX_TOTAL_TARGETS (40), deduct the overflow
+      // from the first positive rows BELOW it (top-to-bottom); only if nothing remains below,
+      // deduct from the very TOP row downward.
+      function reconcileTargetRowFromMatrix(page, rowId) {
         if (!page.targetMatrix) return;
-        const synced = createEmptyTargets();
-        AFFIX_ROWS.forEach(r => {
-          synced[r.id] = (page.targetMatrix[r.id] || []).reduce((a, c) => a + (c || 0), 0);
-        });
-        page.targets = normalizeTargets(synced);
+        if (!page.targets) page.targets = createEmptyTargets();
+        const tmSum = (page.targetMatrix[rowId] || []).reduce((a, c) => a + (c || 0), 0);
+        const curTarget = Number(page.targets[rowId] || 0);
+        if (tmSum <= curTarget) return;
+
+        page.targets[rowId] = tmSum;
+        let overflow = getTotalTargets(page.targets) - MAX_TOTAL_TARGETS;
+        if (overflow <= 0) return;
+
+        const rowIdx = AFFIX_ROWS.findIndex(r => r.id === rowId);
+        // 1) Deduct from rows below rowId (top to bottom)
+        for (let i = rowIdx + 1; i < AFFIX_ROWS.length && overflow > 0; i++) {
+          const otherId = AFFIX_ROWS[i].id;
+          const avail = Number(page.targets[otherId] || 0);
+          if (avail <= 0) continue;
+          const take = Math.min(avail, overflow);
+          page.targets[otherId] = avail - take;
+          overflow -= take;
+        }
+        // 2) Fallback: if still overflow > 0, deduct from top downward (above rowId)
+        for (let i = 0; i < rowIdx && overflow > 0; i++) {
+          const otherId = AFFIX_ROWS[i].id;
+          const avail = Number(page.targets[otherId] || 0);
+          if (avail <= 0) continue;
+          const take = Math.min(avail, overflow);
+          page.targets[otherId] = avail - take;
+          overflow -= take;
+        }
+      }
+
+      function syncTargetsFromTargetMatrix(page, changedRowId = null) {
+        if (!page.targetMatrix) return;
+        if (changedRowId) {
+          reconcileTargetRowFromMatrix(page, changedRowId);
+          return;
+        }
+        AFFIX_ROWS.forEach(r => reconcileTargetRowFromMatrix(page, r.id));
       }
 
       function getAggregatedCounts(page) {
@@ -1729,7 +1766,10 @@
           headerBar.style.borderColor = isTargetMode ? 'rgba(52, 211, 153, 0.5)' : (isOverlayMode ? 'rgba(74, 222, 128, 0.35)' : '');
         }
         if (hintEl) {
-          hintEl.textContent = isTargetMode ? dict.modeTargetHint : (isOverlayMode ? dict.modeOverlayHint : dict.matrixHint);
+          const rerollChip = `<span class="inline-flex items-center gap-1 ml-1.5 rounded border border-purple-400/55 bg-purple-500/15 px-1.5 py-0.5 text-[10px] font-medium text-purple-200"><span class="inline-block h-2 w-2 rounded-[2px] border border-purple-300 bg-purple-500/50"></span>${state.lang === 'zh' ? '轉律中' : '전율중'}</span>`;
+          hintEl.innerHTML = isTargetMode
+            ? dict.modeTargetHint
+            : (isOverlayMode ? dict.modeOverlayHint + rerollChip : dict.matrixHint + rerollChip);
           hintEl.className = isTargetMode
             ? 'text-[11px] font-medium text-emerald-300'
             : (isOverlayMode ? 'text-[11px] font-medium text-emerald-200/90' : 'text-[11px] text-muted');
@@ -1830,10 +1870,12 @@
         // Matrix Body
         const bodyHtml = AFFIX_ROWS.map((row, rowIdx) => {
           const arr = page.matrix[row.id];
-          const rowSum = arr.reduce((a, c) => a + (c || 0), 0);
+          const activeArr = activeMatrix[row.id] || arr;
+          const activeRowSum = activeArr.reduce((a, c) => a + (c || 0), 0);
           const rowMaxEff = row.caps.reduce((a, cap, col) => a + getEffectiveCap(page, row, col), 0);
-          const isAllMax = rowSum >= rowMaxEff && rowMaxEff > 0;
-          const isEmpty = rowSum === 0;
+          const activeRowMaxEff = row.caps.reduce((a, cap, col) => a + getEffectiveCapFor(activeMatrix, row, col), 0);
+          const isAllMax = activeRowSum >= activeRowMaxEff && activeRowMaxEff > 0;
+          const isEmpty = activeRowSum === 0;
           // Target obeys the same effective max cap (single 2/2 rule)
           const rawTarget = Number((page.targets && page.targets[row.id]) || 0);
           const targetVal = Math.min(rawTarget, rowMaxEff);
@@ -2168,6 +2210,31 @@
           showToast(T().toastTargetCap40, 'warn');
         }
         page.targets[affixId] = clamped;
+
+        // Always auto-fill targetMatrix row when hitting max (with divinePower 5/6 special columns) or clearing to 0
+        if (!page.targetMatrix) page.targetMatrix = createEmptyMatrix();
+        const maxEffTarget = row.caps.reduce((a, cap, col) => a + getEffectiveCapFor(page.targetMatrix, row, col), 0);
+        const maxAllowed = Math.min(maxEffTarget, maxByTotal);
+        if (clamped === 0) {
+          for (let col = 0; col < SLOTS.length; col++) page.targetMatrix[affixId][col] = 0;
+        } else if (affixId === 'divinePower' && (clamped === 5 || clamped === 6)) {
+          const preferredCols = clamped === 5 ? [0, 2, 3, 6, 7] : [0, 1, 2, 3, 6, 7];
+          for (let col = 0; col < SLOTS.length; col++) page.targetMatrix[affixId][col] = 0;
+          preferredCols.forEach(col => {
+            const effCap = getEffectiveCapFor(page.targetMatrix, row, col);
+            const rem = Math.max(0, 5 - getSlotUsedFor(page.targetMatrix, col));
+            page.targetMatrix[affixId][col] = Math.min(effCap, rem);
+          });
+        } else if (clamped >= maxAllowed && clamped > 0) {
+          for (let col = 0; col < SLOTS.length; col++) {
+            const effCap = getEffectiveCapFor(page.targetMatrix, row, col);
+            const curCell = page.targetMatrix[affixId][col] || 0;
+            const rem = Math.max(0, 5 - getSlotUsedFor(page.targetMatrix, col));
+            const add = Math.min(effCap - curCell, rem);
+            if (add > 0) page.targetMatrix[affixId][col] = curCell + add;
+          }
+        }
+
         saveState();
         renderAll();
       }
@@ -2246,12 +2313,31 @@
         const page = getActivePage();
         const dict = T();
 
-        // Row Select All
+        // Row Select All (targetMatrix in target mode, matrix in base/overlay mode)
         const allBtn = e.target.closest('button[data-select-all]');
         if (allBtn) {
           const affixId = allBtn.getAttribute('data-select-all');
           const row = AFFIX_ROWS.find(r => r.id === affixId);
           if (!row) return;
+          if (page.viewMode === 'target') {
+            if (!page.targetMatrix) page.targetMatrix = createEmptyMatrix();
+            let cappedCount = 0;
+            for (let col = 0; col < SLOTS.length; col++) {
+              const effCap = getEffectiveCapFor(page.targetMatrix, row, col);
+              const cur = page.targetMatrix[affixId][col] || 0;
+              const remaining = Math.max(0, 5 - getSlotUsedFor(page.targetMatrix, col));
+              const add = Math.min(effCap - cur, remaining);
+              if (add > 0) page.targetMatrix[affixId][col] = cur + add;
+              if ((page.targetMatrix[affixId][col] || 0) < row.caps[col]) cappedCount++;
+            }
+            syncTargetsFromTargetMatrix(page, affixId);
+            saveState();
+            renderAll();
+            if (cappedCount > 0) {
+              showToast(dict.toastRowAllNote(rowName(row), [dict.noteCapped(cappedCount)]), 'warn');
+            }
+            return;
+          }
           let skippedLocked = 0;
           let cappedCount = 0;
           for (let col = 0; col < SLOTS.length; col++) {
@@ -2274,10 +2360,19 @@
           return;
         }
 
-        // Row Select None
+        // Row Select None (targetMatrix in target mode, matrix in base/overlay mode)
         const noneBtn = e.target.closest('button[data-select-none]');
         if (noneBtn) {
           const affixId = noneBtn.getAttribute('data-select-none');
+          if (page.viewMode === 'target') {
+            if (!page.targetMatrix) page.targetMatrix = createEmptyMatrix();
+            for (let col = 0; col < SLOTS.length; col++) {
+              page.targetMatrix[affixId][col] = 0;
+            }
+            saveState();
+            renderAll();
+            return;
+          }
           let skippedLocked = 0;
           for (let col = 0; col < SLOTS.length; col++) {
             if (page.locked[col]) {
@@ -2285,7 +2380,7 @@
               continue;
             }
             page.matrix[affixId][col] = 0;
-              if (Array.isArray(page.reroll) && page.reroll[col] === affixId) page.reroll[col] = null;
+            if (Array.isArray(page.reroll) && page.reroll[col] === affixId) page.reroll[col] = null;
           }
           saveState();
           renderAll();
@@ -2317,7 +2412,7 @@
           } else {
             page.targetMatrix[affixId][col] = cur + 1;
           }
-          syncTargetsFromTargetMatrix(page);
+          syncTargetsFromTargetMatrix(page, affixId);
           saveState();
           renderAll();
           return;
@@ -2391,7 +2486,6 @@
           const cur = page.targetMatrix[affixId][col] || 0;
           if (cur > 0) {
             page.targetMatrix[affixId][col] = cur - 1;
-            syncTargetsFromTargetMatrix(page);
             saveState();
             renderAll();
           }
