@@ -746,11 +746,13 @@
           <div id="matrixHeaderBar" class="flex flex-wrap items-center justify-between gap-2 rounded-t-lg border border-line border-b-lineSoft bg-panel px-4 py-2 shadow-lg transition-colors">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs font-semibold text-slate-200" data-i18n="matrixTitle">조율 옵션 선택 표</span>
-              <!-- 3-State Layer Switcher: Base / Target / Overlay -->
-              <div id="matrixModeSwitch" class="flex items-center gap-0.5 rounded-md border border-line bg-[#0d1118] p-0.5">
-                <button type="button" data-view-mode="base" class="mode-switch-btn" data-i18n="modeBase">현재</button>
-                <button type="button" data-view-mode="target" class="mode-switch-btn" data-i18n="modeTarget">목표</button>
-                <button type="button" data-view-mode="overlay" class="mode-switch-btn" data-i18n="modeOverlay">오버레이</button>
+              <!-- Layer Switcher: Active Edit Layer (현재 / 목표) + Independent Overlay Toggle (오버레이) -->
+              <div id="matrixModeSwitch" class="flex items-center gap-1.5">
+                <div class="flex items-center gap-0.5 rounded-md border border-line bg-[#0d1118] p-0.5">
+                  <button type="button" data-edit-layer="base" class="mode-switch-btn" data-i18n="modeBase">현재</button>
+                  <button type="button" data-edit-layer="target" class="mode-switch-btn" data-i18n="modeTarget">목표</button>
+                </div>
+                <button type="button" id="btnToggleOverlay" aria-pressed="false" class="mode-switch-btn border border-line bg-[#0d1118] text-muted" data-i18n="modeOverlay">오버레이</button>
               </div>
               <span class="rounded bg-card px-1.5 py-0.5 text-[10px] text-muted" data-i18n="matrixRule">부위당 최대 5개</span>
               <span class="rounded border border-amber-400/25 bg-amber-400/10 px-1.5 py-0.5 text-[10px] text-amber-200/90" data-i18n="matrixSingle2Rule">타속 외 동일 부위 2/2는 1종만 가능</span>
@@ -935,7 +937,8 @@
           modeTarget: '목표',
           modeOverlay: '오버레이',
           modeTargetHint: '목표 편집 중 · 좌클릭 +1 · 우클릭 -1 (밝은 초록 테두리)',
-          modeOverlayHint: '오버레이 비교 중 · 현재 옵션 편집 (일치 시 초록+금색)',
+          modeOverlayHint: '오버레이 ON · 현재 옵션 편집 (일치 시 초록+금색)',
+          modeOverlayTargetHint: '오버레이 ON · 목표 옵션 편집 (일치 시 초록+금색)',
           toastRerollExists: '이 부위에 이미 전율 중인 옵션이 있습니다. 휠 클릭으로 먼저 취소해 주세요.',
           toastRerollNeedSelected: '먼저 해당 옵션을 선택한 뒤 전율 중으로 표시해 주세요.',
           lockColHeader: '잠금 상태',
@@ -1063,7 +1066,8 @@
           modeTarget: '目標',
           modeOverlay: '疊加',
           modeTargetHint: '編輯目標中 · 左鍵 +1 · 右鍵 -1（亮綠外框）',
-          modeOverlayHint: '疊加對照中 · 編輯當前詞條（達成時金底綠框）',
+          modeOverlayHint: '疊加開啟 · 編輯當前詞條（達成時金底綠框）',
+          modeOverlayTargetHint: '疊加開啟 · 編輯目標詞條（達成時金底綠框）',
           toastRerollExists: '該部位已有轉律中詞條，請先按滾輪取消後再選另一個。',
           toastRerollNeedSelected: '請先選擇該詞條後，再標記為轉律中。',
           lockColHeader: '鎖定狀態',
@@ -1267,7 +1271,8 @@
           locked: createEmptyLocks(),
           reroll: createEmptyReroll(),
           targetMatrix: createEmptyMatrix(),
-          viewMode: 'base',
+          activeLayer: 'base',
+          overlayOn: false,
           targets: createEmptyTargets(),
           equiv: createEmptyEquiv(),
         };
@@ -1356,7 +1361,8 @@
                     locked: normalizeLocks(p.locked, matrix),
                     reroll: normalizeReroll(p.reroll),
                     targetMatrix: normalizeMatrix(p.targetMatrix),
-                    viewMode: (p.viewMode === 'target' || p.viewMode === 'overlay') ? p.viewMode : 'base',
+                    activeLayer: (p.activeLayer === 'target' || p.viewMode === 'target') ? 'target' : 'base',
+                    overlayOn: (typeof p.overlayOn === 'boolean') ? p.overlayOn : (p.viewMode === 'overlay'),
                     targets: normalizeTargets(p.targets),
                     equiv: normalizeEquiv(p.equiv),
                   };
@@ -1754,9 +1760,9 @@
 
         // Mode switcher active state & header hint
         if (!page.targetMatrix) page.targetMatrix = createEmptyMatrix();
-        const viewMode = (page.viewMode === 'target' || page.viewMode === 'overlay') ? page.viewMode : 'base';
-        const isTargetMode = viewMode === 'target';
-        const isOverlayMode = viewMode === 'overlay';
+        const activeLayer = page.activeLayer === 'target' ? 'target' : 'base';
+        const isTargetMode = activeLayer === 'target';
+        const isOverlayMode = Boolean(page.overlayOn);
         const activeMatrix = isTargetMode ? page.targetMatrix : page.matrix;
         const outerWrap = document.getElementById('matrixOuterWrap');
         const headerBar = document.getElementById('matrixHeaderBar');
@@ -1767,27 +1773,37 @@
         }
         if (hintEl) {
           const rerollChip = `<span class="inline-flex items-center gap-1 ml-1.5 rounded border border-purple-400/55 bg-purple-500/15 px-1.5 py-0.5 text-[10px] font-medium text-purple-200"><span class="inline-block h-2 w-2 rounded-[2px] border border-purple-300 bg-purple-500/50"></span>${state.lang === 'zh' ? '轉律中' : '전율중'}</span>`;
-          hintEl.innerHTML = isTargetMode
-            ? dict.modeTargetHint
-            : (isOverlayMode ? dict.modeOverlayHint + rerollChip : dict.matrixHint + rerollChip);
-          hintEl.className = isTargetMode
-            ? 'text-[11px] font-medium text-emerald-300'
-            : (isOverlayMode ? 'text-[11px] font-medium text-emerald-200/90' : 'text-[11px] text-muted');
+          if (isOverlayMode && isTargetMode) {
+            hintEl.innerHTML = dict.modeOverlayTargetHint;
+            hintEl.className = 'text-[11px] font-medium text-emerald-300';
+          } else if (isOverlayMode) {
+            hintEl.innerHTML = dict.modeOverlayHint + rerollChip;
+            hintEl.className = 'text-[11px] font-medium text-emerald-200/90';
+          } else if (isTargetMode) {
+            hintEl.innerHTML = dict.modeTargetHint;
+            hintEl.className = 'text-[11px] font-medium text-emerald-300';
+          } else {
+            hintEl.innerHTML = dict.matrixHint + rerollChip;
+            hintEl.className = 'text-[11px] text-muted';
+          }
         }
-        document.querySelectorAll('#matrixModeSwitch button[data-view-mode]').forEach(btn => {
-          const m = btn.getAttribute('data-view-mode');
-          if (m === viewMode) {
-            if (m === 'target') {
-              btn.className = 'mode-switch-btn bg-emerald-400/20 text-emerald-300 shadow-[0_0_8px_rgba(52,211,153,0.28)] border border-emerald-400/60';
-            } else if (m === 'overlay') {
-              btn.className = 'mode-switch-btn bg-gradient-to-r from-gold/25 to-emerald-400/25 text-emerald-200 border border-emerald-400/50';
-            } else {
-              btn.className = 'mode-switch-btn bg-gold/20 text-gold border border-gold/50';
-            }
+        document.querySelectorAll('#matrixModeSwitch button[data-edit-layer]').forEach(btn => {
+          const l = btn.getAttribute('data-edit-layer');
+          if (l === activeLayer) {
+            btn.className = l === 'target'
+              ? 'mode-switch-btn bg-emerald-400/20 text-emerald-300 shadow-[0_0_8px_rgba(52,211,153,0.28)] border border-emerald-400/60'
+              : 'mode-switch-btn bg-gold/20 text-gold border border-gold/50';
           } else {
             btn.className = 'mode-switch-btn text-muted border border-transparent hover:text-slate-200 hover:bg-white/[0.04]';
           }
         });
+        const overlayBtn = document.getElementById('btnToggleOverlay');
+        if (overlayBtn) {
+          overlayBtn.setAttribute('aria-pressed', isOverlayMode ? 'true' : 'false');
+          overlayBtn.className = isOverlayMode
+            ? 'mode-switch-btn bg-gradient-to-r from-gold/25 to-emerald-400/25 text-emerald-200 border border-emerald-400/60 shadow-[0_0_8px_rgba(52,211,153,0.24)]'
+            : 'mode-switch-btn border border-line bg-[#0d1118] text-muted hover:text-slate-200 hover:border-emerald-400/40';
+        }
 
         // Top Graduate Row
         const gradHtml = [
@@ -1899,7 +1915,7 @@
             let cls = '';
             let badgeHtml = '';
 
-            if (isTargetMode) {
+            if (isTargetMode && !isOverlayMode) {
               if (tgtCur >= effCap && tgtCur > 0) {
                 cls = 'matrix-cell-target-full';
               } else if (tgtCur > 0) {
@@ -1908,6 +1924,25 @@
                 cls = 'bg-[#0e131b] border-line text-slate-400 hover:bg-emerald-500/[0.06] hover:border-emerald-400/50';
               }
               if (isBlockedByFullCol) cls += ' col-full-disabled';
+            } else if (isTargetMode && isOverlayMode) {
+              // Editing target layer while viewing overlay: show base gold fill + bright green target outline
+              if (baseCur >= getEffectiveCapFor(page.matrix, row, colIdx) && baseCur > 0) {
+                cls = 'matrix-cell-full';
+              } else if (baseCur > 0) {
+                cls = 'matrix-cell-active';
+              } else {
+                cls = 'bg-[#0e131b] border-line text-slate-400 hover:bg-emerald-500/[0.06] hover:border-emerald-400/50';
+              }
+              if (tgtCur > 0) {
+                if (baseCur >= tgtCur) {
+                  cls += ' matrix-cell-overlay-met';
+                  badgeHtml = `<span class="overlay-target-badge overlay-target-badge-met">✓</span>`;
+                } else {
+                  cls += ' matrix-cell-overlay-need';
+                  badgeHtml = `<span class="overlay-target-badge overlay-target-badge-need">${tgtCur}</span>`;
+                }
+              }
+              if (isBlockedByFullCol && tgtCur === 0) cls += ' col-full-disabled';
             } else {
               if (cur >= effCap) {
                 cls = 'matrix-cell-full';
@@ -2239,19 +2274,31 @@
         renderAll();
       }
 
-      // 3-State Matrix View Switcher (base / target / overlay)
+      // Layer Switcher (activeLayer: base / target) + Independent Overlay Toggle (overlayOn: bool)
       document.getElementById('matrixModeSwitch').addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-view-mode]');
-        if (!btn) return;
-        const mode = btn.getAttribute('data-view-mode');
+        const layerBtn = e.target.closest('button[data-edit-layer]');
+        const overlayBtn = e.target.closest('#btnToggleOverlay');
         const page = getActivePage();
         if (!page.targetMatrix) page.targetMatrix = createEmptyMatrix();
-        page.viewMode = (mode === 'target' || mode === 'overlay') ? mode : 'base';
-        if ((page.viewMode === 'target' || page.viewMode === 'overlay') && getTargetMatrixTotal(page) > 0) {
-          syncTargetsFromTargetMatrix(page);
+
+        if (layerBtn) {
+          const nextLayer = layerBtn.getAttribute('data-edit-layer') === 'target' ? 'target' : 'base';
+          page.activeLayer = nextLayer;
+          if (nextLayer === 'target' && getTargetMatrixTotal(page) > 0) {
+            syncTargetsFromTargetMatrix(page);
+          }
+          saveState();
+          renderAll();
+          return;
         }
-        saveState();
-        renderAll();
+        if (overlayBtn) {
+          page.overlayOn = !page.overlayOn;
+          if (page.overlayOn && getTargetMatrixTotal(page) > 0) {
+            syncTargetsFromTargetMatrix(page);
+          }
+          saveState();
+          renderAll();
+        }
       });
 
       const matrixBody = document.getElementById('matrixBody');
@@ -2319,7 +2366,7 @@
           const affixId = allBtn.getAttribute('data-select-all');
           const row = AFFIX_ROWS.find(r => r.id === affixId);
           if (!row) return;
-          if (page.viewMode === 'target') {
+          if (page.activeLayer === 'target') {
             if (!page.targetMatrix) page.targetMatrix = createEmptyMatrix();
             let cappedCount = 0;
             for (let col = 0; col < SLOTS.length; col++) {
@@ -2364,7 +2411,7 @@
         const noneBtn = e.target.closest('button[data-select-none]');
         if (noneBtn) {
           const affixId = noneBtn.getAttribute('data-select-none');
-          if (page.viewMode === 'target') {
+          if (page.activeLayer === 'target') {
             if (!page.targetMatrix) page.targetMatrix = createEmptyMatrix();
             for (let col = 0; col < SLOTS.length; col++) {
               page.targetMatrix[affixId][col] = 0;
@@ -2396,7 +2443,7 @@
         const row = AFFIX_ROWS.find(r => r.id === affixId);
         if (!row) return;
 
-        if (page.viewMode === 'target') {
+        if (page.activeLayer === 'target') {
           if (!page.targetMatrix) page.targetMatrix = createEmptyMatrix();
           const cur = page.targetMatrix[affixId][col] || 0;
           const used = getSlotUsedFor(page.targetMatrix, col);
@@ -2481,7 +2528,7 @@
         const affixId = btn.getAttribute('data-affix');
         const col = Number(btn.getAttribute('data-col'));
 
-        if (page.viewMode === 'target') {
+        if (page.activeLayer === 'target') {
           if (!page.targetMatrix) page.targetMatrix = createEmptyMatrix();
           const cur = page.targetMatrix[affixId][col] || 0;
           if (cur > 0) {
@@ -2975,8 +3022,8 @@
         },
         {
           selector: '#matrixModeSwitch',
-          ko: { title: '현재 / 목표 / 오버레이', desc: '목표는 밝은 초록 테두리로 부위별 목표 지정. 오버레이는 현재와 목표를 겹쳐 달성(✓) 여부 표시.' },
-          zh: { title: '當前 / 目標 / 疊加', desc: '目標以亮綠外框指定部位目標；疊加將兩層重疊，達成時金底綠框並顯示 ✓。' },
+          ko: { title: '현재 / 목표 / 오버레이', desc: '현재/목표 버튼은 편집할 레이어를 선택, 오버레이 버튼은 두 레이어를 겹쳐 볼지 여부만 독립적으로 전환.' },
+          zh: { title: '當前 / 目標 / 疊加', desc: '當前／目標決定你要編輯哪一層；疊加按鈕獨立控制是否將兩層重疊顯示並標記 ✓。' },
         },
         {
           selector: '#matrixOuterWrap',
