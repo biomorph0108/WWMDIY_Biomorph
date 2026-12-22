@@ -1544,11 +1544,22 @@
 
       function syncTargetsFromTargetMatrix(page, changedRowId = null) {
         if (!page.targetMatrix) return;
+        // When the right target matrix reaches exactly 40 (MAX_TOTAL_TARGETS),
+        // the target build is complete: sync all left target counts exactly to the right table.
+        if (getTargetMatrixTotal(page) >= MAX_TOTAL_TARGETS) {
+          const synced = createEmptyTargets();
+          AFFIX_ROWS.forEach(r => {
+            synced[r.id] = (page.targetMatrix[r.id] || []).reduce((a, c) => a + (c || 0), 0);
+          });
+          page.targets = normalizeTargets(synced);
+          return true;
+        }
         if (changedRowId) {
           reconcileTargetRowFromMatrix(page, changedRowId);
-          return;
+          return false;
         }
         AFFIX_ROWS.forEach(r => reconcileTargetRowFromMatrix(page, r.id));
+        return false;
       }
 
       function getAggregatedCounts(page) {
@@ -2268,6 +2279,10 @@
             const add = Math.min(effCap - curCell, rem);
             if (add > 0) page.targetMatrix[affixId][col] = curCell + add;
           }
+        }
+
+        if (page.activeLayer === 'target' && getTargetMatrixTotal(page) >= MAX_TOTAL_TARGETS) {
+          syncTargetsFromTargetMatrix(page);
         }
 
         saveState();
