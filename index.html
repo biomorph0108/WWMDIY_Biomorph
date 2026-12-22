@@ -106,6 +106,80 @@
       background-color: rgba(251, 191, 36, 0.08) !important;
       box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.12) inset;
     }
+    /* Target matrix (upper layer) — bright modern green hollow outline only */
+    .matrix-cell-target-outline {
+      background: rgba(16, 185, 129, 0.04) !important;
+      border-width: 1.5px !important;
+      border-style: solid !important;
+      border-color: #34d399 !important;
+      color: #6ee7b7 !important;
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.22), 0 0 10px rgba(52, 211, 153, 0.18) !important;
+    }
+    .matrix-cell-target-full {
+      background: rgba(74, 222, 128, 0.07) !important;
+      border-width: 2px !important;
+      border-style: solid !important;
+      border-color: #4ade80 !important;
+      color: #bbf7d0 !important;
+      box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.28), 0 0 12px rgba(74, 222, 128, 0.26) !important;
+    }
+    /* Overlay mode: target unmet (bright green crisp outline frame around cell) */
+    .matrix-cell-overlay-need {
+      outline: 1.5px solid #4ade80;
+      outline-offset: 1px;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.22);
+    }
+    /* Overlay mode: target achieved / matched (gold fill fused cleanly with luminous green ring) */
+    .matrix-cell-overlay-met {
+      outline: 1.5px solid #34d399;
+      outline-offset: 1px;
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.34), inset 0 0 0 1px rgba(52, 211, 153, 0.45) !important;
+    }
+    .overlay-target-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 14px;
+      height: 14px;
+      padding: 0 3px;
+      border-radius: 9999px;
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .overlay-target-badge-need {
+      background-color: #0b1914;
+      border: 1px solid #4ade80;
+      color: #86efac;
+      box-shadow: 0 0 6px rgba(74, 222, 128, 0.35);
+    }
+    .overlay-target-badge-met {
+      background-color: #059669;
+      border: 1px solid #6ee7b7;
+      color: #ecfdf5;
+    }
+    .mode-switch-btn {
+      padding: 3px 9px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+    .matrix-target-surface #matrixTable thead tr > :first-child,
+    .matrix-target-surface .matrix-row-elevated > td:first-child {
+      border-left-color: rgba(52, 211, 153, 0.45);
+    }
+    .matrix-target-surface #matrixTable thead tr > :last-child,
+    .matrix-target-surface .matrix-row-elevated > td:last-child {
+      border-right-color: rgba(52, 211, 153, 0.45);
+    }
     .matrix-cell-reroll {
       background: linear-gradient(180deg, rgba(168, 85, 247, 0.36) 0%, rgba(126, 34, 206, 0.24) 100%) !important;
       border-color: rgba(192, 132, 252, 0.92) !important;
@@ -438,6 +512,36 @@
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    /* Minimalist spotlight tutorial overlay */
+    #tutorialOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      pointer-events: auto;
+    }
+    #tutSpotlight {
+      position: fixed;
+      border-radius: 10px;
+      border: 2px solid rgba(224, 184, 97, 0.92);
+      box-shadow: 0 0 0 9999px rgba(5, 8, 13, 0.72), 0 0 22px rgba(224, 184, 97, 0.35);
+      pointer-events: none;
+      transition: top 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                  left 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                  width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                  height 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #tutCard {
+      position: fixed;
+      width: 290px;
+      max-width: calc(100vw - 24px);
+      border-radius: 10px;
+      border: 1px solid rgba(224, 184, 97, 0.45);
+      background: #141923;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+      padding: 12px 14px;
+      transition: top 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                  left 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
     .modal-backdrop {
       background: rgba(5, 7, 11, 0.72);
       backdrop-filter: blur(4px);
@@ -493,11 +597,17 @@
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
           <span data-i18n="btnPresets">프리셋</span>
         </button>
+
+        <!-- Overlay Tutorial Button -->
+        <button id="btnTutorial" type="button" class="flex items-center gap-1 rounded border border-gold/40 bg-gold/10 px-2.5 py-1.5 text-xs font-semibold text-gold transition hover:bg-gold/20">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span data-i18n="btnTutorial">튜토리얼</span>
+        </button>
       </div>
     </div>
 
     <!-- Page Tabs Bar (4 permanent tabs + '+' to add more) -->
-    <div class="border-t border-lineSoft bg-[#0e121a]">
+    <div id="pageTabsBar" class="border-t border-lineSoft bg-[#0e121a]">
       <div class="mx-auto flex max-w-[1520px] items-center gap-1 overflow-x-auto px-4 pt-1.5 sm:px-6">
         <div id="pageTabsList" class="flex items-center gap-1"></div>
         <button
@@ -526,7 +636,7 @@
       <!-- Compact Inline Equivalence Arrow Buttons (Zero extra vertical height) -->
       <div id="equivRulesPanel" class="flex shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-lineSoft bg-[#0f131b] px-2.5 py-1"></div>
 
-      <div class="flex shrink-0 items-center gap-2.5">
+      <div id="actionPresetsWrap" class="flex shrink-0 items-center gap-2.5">
         <!-- Max Outer Group: [Icon Both] | [大外預設 / 大外期望] -->
         <div class="flex items-stretch gap-1 rounded-lg border border-gold/40 bg-gold/[0.06] p-1">
           <button
@@ -604,7 +714,7 @@
     <div class="grid min-w-[980px] grid-cols-[272px_minmax(0,1fr)] gap-4">
 
       <!-- Left: Aggregated Selected Affixes (Counts Only) -->
-      <aside>
+      <aside id="summaryAside">
         <div class="sticky top-[112px] rounded-lg border border-line bg-panel p-4 shadow-lg">
           <div class="flex items-center justify-between border-b border-lineSoft pb-3">
             <h2 class="text-sm font-semibold text-slate-100" data-i18n="selectedHeading">선택된 장비 옵션</h2>
@@ -632,14 +742,20 @@
 
       <!-- Right: 8-Slot Gear Affix Matrix Table -->
       <section class="min-w-0">
-        <div class="rounded-lg">
-          <div class="flex flex-wrap items-center justify-between gap-2 rounded-t-lg border border-line border-b-lineSoft bg-panel px-4 py-2.5 shadow-lg">
+        <div id="matrixOuterWrap" class="rounded-lg">
+          <div id="matrixHeaderBar" class="flex flex-wrap items-center justify-between gap-2 rounded-t-lg border border-line border-b-lineSoft bg-panel px-4 py-2 shadow-lg transition-colors">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs font-semibold text-slate-200" data-i18n="matrixTitle">조율 옵션 선택 표</span>
+              <!-- 3-State Layer Switcher: Base / Target / Overlay -->
+              <div id="matrixModeSwitch" class="flex items-center gap-0.5 rounded-md border border-line bg-[#0d1118] p-0.5">
+                <button type="button" data-view-mode="base" class="mode-switch-btn" data-i18n="modeBase">현재</button>
+                <button type="button" data-view-mode="target" class="mode-switch-btn" data-i18n="modeTarget">목표</button>
+                <button type="button" data-view-mode="overlay" class="mode-switch-btn" data-i18n="modeOverlay">오버레이</button>
+              </div>
               <span class="rounded bg-card px-1.5 py-0.5 text-[10px] text-muted" data-i18n="matrixRule">부위당 최대 5개</span>
               <span class="rounded border border-amber-400/25 bg-amber-400/10 px-1.5 py-0.5 text-[10px] text-amber-200/90" data-i18n="matrixSingle2Rule">타속 외 동일 부위 2/2는 1종만 가능</span>
             </div>
-            <span class="text-[11px] text-muted" data-i18n="matrixHint">좌클릭 +1 · 우클릭 -1 · 휠클릭 전율중</span>
+            <span id="matrixHintText" class="text-[11px] text-muted" data-i18n="matrixHint">좌클릭 +1 · 우클릭 -1 · 휠클릭 전율중</span>
           </div>
 
           <div class="overflow-x-auto">
@@ -717,6 +833,42 @@
     </div>
   </div>
 
+  <!-- Modal: Confirm Overwrite / Reset Action -->
+  <div id="actionConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-sm rounded-lg border border-line bg-panel p-4 shadow-2xl">
+      <div class="mb-2.5 flex items-center justify-between border-b border-lineSoft pb-2">
+        <h3 id="actionConfirmTitle" class="text-sm font-bold text-amber-300">작업 확인</h3>
+        <button id="closeActionConfirmModal" type="button" class="rounded p-1 text-muted hover:bg-card hover:text-slate-100">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p id="actionConfirmDesc" class="mb-4 text-xs leading-relaxed text-slate-300"></p>
+      <div class="flex justify-end gap-2">
+        <button id="btnCancelActionConfirm" type="button" class="rounded border border-line bg-card px-3 py-1.5 text-xs text-slate-200 transition hover:bg-cellHover" data-i18n="cancelBtn">취소</button>
+        <button id="btnConfirmAction" type="button" class="rounded border border-amber-400/60 bg-amber-500/20 px-3 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/30">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Spotlight Tutorial Overlay -->
+  <div id="tutorialOverlay" class="hidden">
+    <div id="tutSpotlight"></div>
+    <div id="tutCard">
+      <div class="mb-1.5 flex items-center justify-between gap-2">
+        <span id="tutStepTitle" class="text-xs font-bold text-gold"></span>
+        <button id="tutCloseBtn" type="button" class="rounded px-1 text-sm leading-none text-muted transition hover:bg-card hover:text-slate-100">×</button>
+      </div>
+      <p id="tutStepDesc" class="mb-3 text-[11px] leading-relaxed text-slate-300"></p>
+      <div class="flex items-center justify-between gap-2">
+        <span id="tutStepCounter" class="font-mono text-[10px] text-faint">1 / 6</span>
+        <div class="flex items-center gap-1.5">
+          <button id="tutPrevBtn" type="button" class="rounded border border-line bg-card px-2 py-1 text-[11px] text-slate-200 transition hover:bg-cellHover">이전</button>
+          <button id="tutNextBtn" type="button" class="rounded border border-gold/60 bg-gold/20 px-2.5 py-1 text-[11px] font-semibold text-gold transition hover:bg-gold/30">다음</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="pointer-events-none fixed bottom-4 right-4 z-[60] flex flex-col gap-2"></div>
 
@@ -740,15 +892,29 @@
           btnBackupExport: '파일 저장',
           btnBackupImport: '파일 불러오기',
           btnPresets: '프리셋',
+          btnTutorial: '튜토리얼',
+          tutPrev: '이전',
+          tutNext: '다음',
+          tutDone: '완료',
           toastBackupSaved: '전체 백업 파일(.json)이 저장되었습니다.',
           toastBackupLoaded: '전체 백업 파일을 불러왔습니다.',
           btnReset: '초기화',
           btnResetMatrix: '옵션 초기화',
           btnResetTargets: '목표 초기화',
-          resetBothTitle: '옵션과 목표 동시 초기화 (졸업 부위 유지)',
+          resetBothTitle: '옵션과 목표 동시 초기화',
           toastResetTargets: '이 페이지의 목표 개수가 초기화되었습니다.',
           toastResetBothAll: '이 페이지의 옵션과 목표가 모두 초기화되었습니다.',
           toastResetBothKeepLocked: (n) => `옵션과 목표를 초기화했습니다 (졸업 ${n}개 유지).`,
+          confirmOverwriteTitle: '덮어쓰기 확인',
+          confirmResetTitle: '초기화 확인',
+          confirmOkBtn: '확인',
+          confirmPresetMsg: (name) => `이미 입력된 옵션이 있습니다. 「${name}」 프리셋으로 덮어쓰시겠습니까?`,
+          confirmTargetPresetMsg: (name) => `이미 설정된 목표가 있습니다. 「${name}」 목표 값으로 덮어쓰시겠습니까?`,
+          confirmBothPresetMsg: (name) => `이미 입력된 옵션 또는 목표가 있습니다. 「${name}」 프리셋과 목표로 덮어쓰시겠습니까?`,
+          confirmSyncMsg: '이미 설정된 목표가 있습니다. 현재 선택된 옵션 수량으로 목표를 덮어쓰시겠습니까?',
+          confirmResetMatrixMsg: '현재 선택된 옵션을 모두 초기화하시겠습니까?',
+          confirmResetTargetsMsg: '현재 설정된 목표를 모두 초기화하시겠습니까?',
+          confirmResetBothMsg: '현재 선택된 옵션과 목표를 모두 초기화하시겠습니까?',
           renameBtn: '이름 변경',
           renameModalTitle: '페이지 이름 변경',
           addPageTitle: '새 페이지 추가',
@@ -765,6 +931,11 @@
           matrixRule: '부위당 최대 5개',
           matrixSingle2Rule: '타속 외 동일 부위 2/2는 1종만 가능',
           matrixHint: '좌클릭 +1 · 우클릭 -1 · 휠클릭 전율중',
+          modeBase: '현재',
+          modeTarget: '목표',
+          modeOverlay: '오버레이',
+          modeTargetHint: '목표 편집 중 · 좌클릭 +1 · 우클릭 -1 (밝은 초록 테두리)',
+          modeOverlayHint: '오버레이 비교 중 · 현재 옵션 편집 (일치 시 초록+금색)',
           toastRerollExists: '이 부위에 이미 전율 중인 옵션이 있습니다. 휠 클릭으로 먼저 취소해 주세요.',
           toastRerollNeedSelected: '먼저 해당 옵션을 선택한 뒤 전율 중으로 표시해 주세요.',
           lockColHeader: '잠금 상태',
@@ -849,15 +1020,29 @@
           btnBackupExport: '匯出檔案',
           btnBackupImport: '匯入檔案',
           btnPresets: '預設',
+          btnTutorial: '教學',
+          tutPrev: '上一步',
+          tutNext: '下一步',
+          tutDone: '完成',
           toastBackupSaved: '已下載完整備份檔案（.json）。',
           toastBackupLoaded: '已匯入完整備份檔案。',
           btnReset: '重置',
           btnResetMatrix: '重置詞條',
           btnResetTargets: '重置期望',
-          resetBothTitle: '同時重置詞條與期望（保留已畢業部位）',
+          resetBothTitle: '同時重置詞條與期望',
           toastResetTargets: '已清空此頁面的所有期望數量。',
           toastResetBothAll: '已清空此頁面的詞條與期望數量。',
           toastResetBothKeepLocked: (n) => `已重置未鎖定詞條與期望（保留 ${n} 個已畢業部位）。`,
+          confirmOverwriteTitle: '覆蓋確認',
+          confirmResetTitle: '重置確認',
+          confirmOkBtn: '確定',
+          confirmPresetMsg: (name) => `目前已存在已選詞條，確定要用「${name}」覆蓋嗎？`,
+          confirmTargetPresetMsg: (name) => `目前已存在期望設定，確定要用「${name}」覆蓋嗎？`,
+          confirmBothPresetMsg: (name) => `目前已存在詞條或期望設定，確定要用「${name}」同時覆蓋嗎？`,
+          confirmSyncMsg: '目前已存在期望設定，確定要用當前已選詞條數量覆蓋嗎？',
+          confirmResetMatrixMsg: '確定要清空當前已選詞條嗎？',
+          confirmResetTargetsMsg: '確定要清空當前所有期望設定嗎？',
+          confirmResetBothMsg: '確定要同時清空當前已選詞條與期望設定嗎？',
           renameBtn: '重新命名',
           renameModalTitle: '修改頁面名稱',
           addPageTitle: '新增頁面',
@@ -874,6 +1059,11 @@
           matrixRule: '每部位最多 5 條',
           matrixSingle2Rule: '同部位非外屬僅限 1 項 2/2',
           matrixHint: '左鍵 +1 · 右鍵 -1 · 中鍵 轉律中',
+          modeBase: '當前',
+          modeTarget: '目標',
+          modeOverlay: '疊加',
+          modeTargetHint: '編輯目標中 · 左鍵 +1 · 右鍵 -1（亮綠外框）',
+          modeOverlayHint: '疊加對照中 · 編輯當前詞條（達成時金底綠框）',
           toastRerollExists: '該部位已有轉律中詞條，請先按滾輪取消後再選另一個。',
           toastRerollNeedSelected: '請先選擇該詞條後，再標記為轉律中。',
           lockColHeader: '鎖定狀態',
@@ -1076,6 +1266,8 @@
           matrix: createEmptyMatrix(),
           locked: createEmptyLocks(),
           reroll: createEmptyReroll(),
+          targetMatrix: createEmptyMatrix(),
+          viewMode: 'base',
           targets: createEmptyTargets(),
           equiv: createEmptyEquiv(),
         };
@@ -1163,6 +1355,8 @@
                     matrix,
                     locked: normalizeLocks(p.locked, matrix),
                     reroll: normalizeReroll(p.reroll),
+                    targetMatrix: normalizeMatrix(p.targetMatrix),
+                    viewMode: (p.viewMode === 'target' || p.viewMode === 'overlay') ? p.viewMode : 'base',
                     targets: normalizeTargets(p.targets),
                     equiv: normalizeEquiv(p.equiv),
                   };
@@ -1272,20 +1466,46 @@
         return String(str).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
       }
 
-      function getSlotUsed(page, colIdx) {
-        return AFFIX_ROWS.reduce((sum, r) => sum + ((page.matrix[r.id] && page.matrix[r.id][colIdx]) || 0), 0);
+      function getSlotUsedFor(matrix, colIdx) {
+        return AFFIX_ROWS.reduce((sum, r) => sum + ((matrix[r.id] && matrix[r.id][colIdx]) || 0), 0);
       }
 
-      function hasOtherNonExemptAt2(page, colIdx, excludeRowId) {
-        return AFFIX_ROWS.some(r => !r.exempt && r.id !== excludeRowId && (page.matrix[r.id][colIdx] || 0) >= 2);
+      function hasOtherNonExemptAt2For(matrix, colIdx, excludeRowId) {
+        return AFFIX_ROWS.some(r => !r.exempt && r.id !== excludeRowId && ((matrix[r.id] && matrix[r.id][colIdx]) || 0) >= 2);
       }
 
-      function getEffectiveCap(page, row, colIdx) {
+      function getEffectiveCapFor(matrix, row, colIdx) {
         if (row.exempt) return row.caps[colIdx];
-        if (row.caps[colIdx] >= 2 && hasOtherNonExemptAt2(page, colIdx, row.id)) {
+        if (row.caps[colIdx] >= 2 && hasOtherNonExemptAt2For(matrix, colIdx, row.id)) {
           return 1;
         }
         return row.caps[colIdx];
+      }
+
+      function getSlotUsed(page, colIdx) {
+        return getSlotUsedFor(page.matrix, colIdx);
+      }
+
+      function hasOtherNonExemptAt2(page, colIdx, excludeRowId) {
+        return hasOtherNonExemptAt2For(page.matrix, colIdx, excludeRowId);
+      }
+
+      function getEffectiveCap(page, row, colIdx) {
+        return getEffectiveCapFor(page.matrix, row, colIdx);
+      }
+
+      function getTargetMatrixTotal(page) {
+        if (!page.targetMatrix) return 0;
+        return AFFIX_ROWS.reduce((sum, r) => sum + (page.targetMatrix[r.id] || []).reduce((a, c) => a + (c || 0), 0), 0);
+      }
+
+      function syncTargetsFromTargetMatrix(page) {
+        if (!page.targetMatrix) return;
+        const synced = createEmptyTargets();
+        AFFIX_ROWS.forEach(r => {
+          synced[r.id] = (page.targetMatrix[r.id] || []).reduce((a, c) => a + (c || 0), 0);
+        });
+        page.targets = normalizeTargets(synced);
       }
 
       function getAggregatedCounts(page) {
@@ -1495,6 +1715,40 @@
           </div>
         `;
 
+        // Mode switcher active state & header hint
+        if (!page.targetMatrix) page.targetMatrix = createEmptyMatrix();
+        const viewMode = (page.viewMode === 'target' || page.viewMode === 'overlay') ? page.viewMode : 'base';
+        const isTargetMode = viewMode === 'target';
+        const isOverlayMode = viewMode === 'overlay';
+        const activeMatrix = isTargetMode ? page.targetMatrix : page.matrix;
+        const outerWrap = document.getElementById('matrixOuterWrap');
+        const headerBar = document.getElementById('matrixHeaderBar');
+        const hintEl = document.getElementById('matrixHintText');
+        if (outerWrap) outerWrap.classList.toggle('matrix-target-surface', isTargetMode);
+        if (headerBar) {
+          headerBar.style.borderColor = isTargetMode ? 'rgba(52, 211, 153, 0.5)' : (isOverlayMode ? 'rgba(74, 222, 128, 0.35)' : '');
+        }
+        if (hintEl) {
+          hintEl.textContent = isTargetMode ? dict.modeTargetHint : (isOverlayMode ? dict.modeOverlayHint : dict.matrixHint);
+          hintEl.className = isTargetMode
+            ? 'text-[11px] font-medium text-emerald-300'
+            : (isOverlayMode ? 'text-[11px] font-medium text-emerald-200/90' : 'text-[11px] text-muted');
+        }
+        document.querySelectorAll('#matrixModeSwitch button[data-view-mode]').forEach(btn => {
+          const m = btn.getAttribute('data-view-mode');
+          if (m === viewMode) {
+            if (m === 'target') {
+              btn.className = 'mode-switch-btn bg-emerald-400/20 text-emerald-300 shadow-[0_0_8px_rgba(52,211,153,0.28)] border border-emerald-400/60';
+            } else if (m === 'overlay') {
+              btn.className = 'mode-switch-btn bg-gradient-to-r from-gold/25 to-emerald-400/25 text-emerald-200 border border-emerald-400/50';
+            } else {
+              btn.className = 'mode-switch-btn bg-gold/20 text-gold border border-gold/50';
+            }
+          } else {
+            btn.className = 'mode-switch-btn text-muted border border-transparent hover:text-slate-200 hover:bg-white/[0.04]';
+          }
+        });
+
         // Top Graduate Row
         const gradHtml = [
           `<th class="sticky-col w-[360px] px-3 py-2 text-left text-[10px] font-medium text-faint">${dict.lockColHeader}</th>`,
@@ -1549,7 +1803,7 @@
         // If BOTH maxPhys >= 4 AND minPhys >= 4: disable both auto-recess rules
         // If only maxPhys >= 4: auto-recess minPhys, plus (min, precision, crit) unless any of those 3 is selected
         // If only minPhys >= 4: auto-recess maxPhys, jing, shi, affinity
-        const getRowTotal = (id) => (page.matrix[id] || []).reduce((a, c) => a + (c || 0), 0);
+        const getRowTotal = (id) => ((activeMatrix[id] || []).reduce((a, c) => a + (c || 0), 0));
         const recessedSet = new Set(['minMainElem', 'maxOtherElem', 'minOtherElem']);
         const isMaxOuterHigh = getRowTotal('maxPhys') >= 4;
         const isMinOuterHigh = getRowTotal('minPhys') >= 4;
@@ -1590,36 +1844,62 @@
           const needsMore = targetVal > effRowSum;
 
           const cells = row.caps.map((cap, colIdx) => {
-            const cur = arr[colIdx] || 0;
-            const isLocked = Boolean(page.locked[colIdx]);
-            const effCap = getEffectiveCap(page, row, colIdx);
-            const slotUsed = getSlotUsed(page, colIdx);
+            const baseCur = (page.matrix[row.id] && page.matrix[row.id][colIdx]) || 0;
+            const tgtCur = (page.targetMatrix && page.targetMatrix[row.id] && page.targetMatrix[row.id][colIdx]) || 0;
+            const cur = isTargetMode ? tgtCur : baseCur;
+            const isLocked = isTargetMode ? false : Boolean(page.locked[colIdx]);
+            const effCap = getEffectiveCapFor(activeMatrix, row, colIdx);
+            const slotUsed = getSlotUsedFor(activeMatrix, colIdx);
             const restrictedByOther2 = !row.exempt && cap >= 2 && effCap === 1;
             const isBlockedByFullCol = !isLocked && cur === 0 && slotUsed >= 5;
             const canPickMore = !isLocked && cur < effCap && slotUsed < 5;
 
             let cls = '';
-            if (cur >= effCap) {
-              cls = 'matrix-cell-full';
-            } else if (cur > 0) {
-              cls = 'matrix-cell-active';
+            let badgeHtml = '';
+
+            if (isTargetMode) {
+              if (tgtCur >= effCap && tgtCur > 0) {
+                cls = 'matrix-cell-target-full';
+              } else if (tgtCur > 0) {
+                cls = 'matrix-cell-target-outline';
+              } else {
+                cls = 'bg-[#0e131b] border-line text-slate-400 hover:bg-emerald-500/[0.06] hover:border-emerald-400/50';
+              }
+              if (isBlockedByFullCol) cls += ' col-full-disabled';
             } else {
-              cls = 'bg-cell border-line text-slate-300 hover:bg-cellHover hover:border-slate-500';
+              if (cur >= effCap) {
+                cls = 'matrix-cell-full';
+              } else if (cur > 0) {
+                cls = 'matrix-cell-active';
+              } else {
+                cls = 'bg-cell border-line text-slate-300 hover:bg-cellHover hover:border-slate-500';
+              }
+
+              const isDivineColPreferred = (row.id !== 'divinePower')
+                ? true
+                : (targetVal === 5
+                    ? [0, 2, 3, 6, 7].includes(colIdx)
+                    : (targetVal === 6
+                        ? [0, 1, 2, 3, 6, 7].includes(colIdx)
+                        : true));
+
+              const isReroll = Array.isArray(page.reroll) && page.reroll[colIdx] === row.id;
+              if (isBlockedByFullCol) cls += ' col-full-disabled';
+              else if (!isOverlayMode && needsMore && canPickMore && isDivineColPreferred) cls += ' matrix-cell-needed';
+
+              if (isOverlayMode && tgtCur > 0) {
+                if (baseCur >= tgtCur) {
+                  cls += ' matrix-cell-overlay-met';
+                  badgeHtml = `<span class="overlay-target-badge overlay-target-badge-met">✓</span>`;
+                } else {
+                  cls += ' matrix-cell-overlay-need';
+                  badgeHtml = `<span class="overlay-target-badge overlay-target-badge-need">${tgtCur}</span>`;
+                }
+              }
+
+              if (isReroll) cls += ' matrix-cell-reroll';
+              if (isLocked) cls += ' col-locked-cell';
             }
-
-            const isDivineColPreferred = (row.id !== 'divinePower')
-              ? true
-              : (targetVal === 5
-                  ? [0, 2, 3, 6, 7].includes(colIdx)
-                  : (targetVal === 6
-                      ? [0, 1, 2, 3, 6, 7].includes(colIdx)
-                      : true));
-
-            const isReroll = Array.isArray(page.reroll) && page.reroll[colIdx] === row.id;
-            if (isBlockedByFullCol) cls += ' col-full-disabled';
-            else if (needsMore && canPickMore && isDivineColPreferred) cls += ' matrix-cell-needed';
-            if (isReroll) cls += ' matrix-cell-reroll';
-            if (isLocked) cls += ' col-locked-cell';
 
             const cellTitle = isLocked
               ? dict.cellLockedTitle
@@ -1627,14 +1907,16 @@
 
             return `
               <td class="px-1 py-1" data-cell-affix="${row.id}" data-cell-col="${colIdx}">
-                <button
-                  type="button"
-                  data-affix="${row.id}"
-                  data-col="${colIdx}"
-                  ${(isLocked || isBlockedByFullCol) ? 'aria-disabled="true"' : ''}
-                  title="${cellTitle}"
-                  class="matrix-cell flex h-9 w-full items-center justify-center rounded border font-mono text-xs font-medium tabular-nums ${cls}"
-                >${cur}/${effCap}</button>
+                <div class="relative">
+                  <button
+                    type="button"
+                    data-affix="${row.id}"
+                    data-col="${colIdx}"
+                    ${(isLocked || isBlockedByFullCol) ? 'aria-disabled="true"' : ''}
+                    title="${cellTitle}"
+                    class="matrix-cell flex h-9 w-full items-center justify-center rounded border font-mono text-xs font-medium tabular-nums ${cls}"
+                  >${cur}/${effCap}</button>${badgeHtml}
+                </div>
               </td>
             `;
           }).join('');
@@ -1890,6 +2172,21 @@
         renderAll();
       }
 
+      // 3-State Matrix View Switcher (base / target / overlay)
+      document.getElementById('matrixModeSwitch').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-view-mode]');
+        if (!btn) return;
+        const mode = btn.getAttribute('data-view-mode');
+        const page = getActivePage();
+        if (!page.targetMatrix) page.targetMatrix = createEmptyMatrix();
+        page.viewMode = (mode === 'target' || mode === 'overlay') ? mode : 'base';
+        if ((page.viewMode === 'target' || page.viewMode === 'overlay') && getTargetMatrixTotal(page) > 0) {
+          syncTargetsFromTargetMatrix(page);
+        }
+        saveState();
+        renderAll();
+      });
+
       const matrixBody = document.getElementById('matrixBody');
       matrixBody.addEventListener('change', (e) => {
         const inp = e.target.closest('input[data-target-input]');
@@ -1996,26 +2293,48 @@
           return;
         }
 
-        // Single cell left-click
+        // Single cell left-click (edits targetMatrix in target mode, matrix in base/overlay mode)
         const btn = e.target.closest('button[data-affix]');
         if (!btn) return;
         const affixId = btn.getAttribute('data-affix');
         const col = Number(btn.getAttribute('data-col'));
-        if (page.locked[col]) return;
-
         const row = AFFIX_ROWS.find(r => r.id === affixId);
         if (!row) return;
+
+        if (page.viewMode === 'target') {
+          if (!page.targetMatrix) page.targetMatrix = createEmptyMatrix();
+          const cur = page.targetMatrix[affixId][col] || 0;
+          const used = getSlotUsedFor(page.targetMatrix, col);
+          const effCap = getEffectiveCapFor(page.targetMatrix, row, col);
+          if (cur >= row.caps[col]) {
+            page.targetMatrix[affixId][col] = 0;
+          } else if (cur >= effCap) {
+            showToast(dict.toastSingle2Warn(slotName(SLOTS[col])), 'warn');
+            page.targetMatrix[affixId][col] = 0;
+          } else if (used >= 5) {
+            showToast(dict.toastSlotFull(slotName(SLOTS[col])), 'warn');
+            return;
+          } else {
+            page.targetMatrix[affixId][col] = cur + 1;
+          }
+          syncTargetsFromTargetMatrix(page);
+          saveState();
+          renderAll();
+          return;
+        }
+
+        if (page.locked[col]) return;
         const cur = page.matrix[affixId][col] || 0;
         const used = getSlotUsed(page, col);
         const effCap = getEffectiveCap(page, row, col);
 
         if (cur >= row.caps[col]) {
           page.matrix[affixId][col] = 0;
-              if (Array.isArray(page.reroll) && page.reroll[col] === affixId) page.reroll[col] = null;
+          if (Array.isArray(page.reroll) && page.reroll[col] === affixId) page.reroll[col] = null;
         } else if (cur >= effCap) {
           showToast(dict.toastSingle2Warn(slotName(SLOTS[col])), 'warn');
           page.matrix[affixId][col] = 0;
-              if (Array.isArray(page.reroll) && page.reroll[col] === affixId) page.reroll[col] = null;
+          if (Array.isArray(page.reroll) && page.reroll[col] === affixId) page.reroll[col] = null;
         } else if (used >= 5) {
           showToast(dict.toastSlotFull(slotName(SLOTS[col])), 'warn');
           return;
@@ -2066,6 +2385,19 @@
         const page = getActivePage();
         const affixId = btn.getAttribute('data-affix');
         const col = Number(btn.getAttribute('data-col'));
+
+        if (page.viewMode === 'target') {
+          if (!page.targetMatrix) page.targetMatrix = createEmptyMatrix();
+          const cur = page.targetMatrix[affixId][col] || 0;
+          if (cur > 0) {
+            page.targetMatrix[affixId][col] = cur - 1;
+            syncTargetsFromTargetMatrix(page);
+            saveState();
+            renderAll();
+          }
+          return;
+        }
+
         if (page.locked[col]) {
           showToast(T().toastLockedWarn(slotName(SLOTS[col])), 'warn');
           return;
@@ -2073,45 +2405,105 @@
         const cur = page.matrix[affixId][col] || 0;
         if (cur > 0) {
           page.matrix[affixId][col] = cur - 1;
-        if (page.matrix[affixId][col] === 0 && Array.isArray(page.reroll) && page.reroll[col] === affixId) {
-          page.reroll[col] = null;
-        }
+          if (page.matrix[affixId][col] === 0 && Array.isArray(page.reroll) && page.reroll[col] === affixId) {
+            page.reroll[col] = null;
+          }
           saveState();
           renderAll();
         }
       });
 
+      // Reusable in-page confirmation modal for overwrite / reset buttons
+      let pendingConfirmCallback = null;
+      const actionConfirmModal = document.getElementById('actionConfirmModal');
+      const actionConfirmTitleEl = document.getElementById('actionConfirmTitle');
+      const actionConfirmDescEl = document.getElementById('actionConfirmDesc');
+      const btnConfirmAction = document.getElementById('btnConfirmAction');
+
+      function closeActionConfirmModal() {
+        pendingConfirmCallback = null;
+        actionConfirmModal.classList.add('hidden');
+        actionConfirmModal.classList.remove('flex');
+      }
+
+      function confirmIfDataExists(hasExisting, title, desc, onConfirm, isDanger = false) {
+        if (!hasExisting) {
+          onConfirm();
+          return;
+        }
+        pendingConfirmCallback = onConfirm;
+        actionConfirmTitleEl.textContent = title;
+        actionConfirmTitleEl.className = isDanger
+          ? 'text-sm font-bold text-rose-300'
+          : 'text-sm font-bold text-amber-300';
+        actionConfirmDescEl.textContent = desc;
+        btnConfirmAction.textContent = T().confirmOkBtn;
+        btnConfirmAction.className = isDanger
+          ? 'rounded border border-rose-400/60 bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/30'
+          : 'rounded border border-amber-400/60 bg-amber-500/20 px-3 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/30';
+        actionConfirmModal.classList.remove('hidden');
+        actionConfirmModal.classList.add('flex');
+      }
+
+      document.getElementById('closeActionConfirmModal').addEventListener('click', closeActionConfirmModal);
+      document.getElementById('btnCancelActionConfirm').addEventListener('click', closeActionConfirmModal);
+      actionConfirmModal.addEventListener('click', (e) => {
+        if (e.target === actionConfirmModal) closeActionConfirmModal();
+      });
+      btnConfirmAction.addEventListener('click', () => {
+        const cb = pendingConfirmCallback;
+        closeActionConfirmModal();
+        if (typeof cb === 'function') cb();
+      });
+
+      function hasMatrixData(page) {
+        return AFFIX_ROWS.some(r => (page.matrix[r.id] || []).some(v => (v || 0) > 0));
+      }
+      function hasTargetData(page) {
+        return getTotalTargets(page.targets) > 0;
+      }
+
       // Quick presets (scoped to active page)
       function applyQuickPreset(presetName, targetMatrix) {
         const page = getActivePage();
-        let skippedLocked = 0;
         for (let col = 0; col < SLOTS.length; col++) {
-          if (page.locked[col]) { skippedLocked++; continue; }
+          page.locked[col] = false;
           AFFIX_ROWS.forEach(r => {
             page.matrix[r.id][col] = (targetMatrix[r.id] && targetMatrix[r.id][col]) || 0;
           });
+          if (Array.isArray(page.reroll) && page.reroll[col] && !(page.matrix[page.reroll[col]][col] > 0)) {
+            page.reroll[col] = null;
+          }
         }
         saveState();
         renderAll();
-        showToast(T().toastPresetApplied(presetName, skippedLocked), 'ok');
+        showToast(T().toastPresetApplied(presetName, 0), 'ok');
       }
 
       document.getElementById('btnPresetMaxPhys').addEventListener('click', () => {
-        const m = createEmptyMatrix();
-        m.maxPhys     = [2,2,2,2,1,1,1,1];
-        m.jing        = [1,1,1,1,1,1,2,2];
-        m.shi         = [1,1,1,1,1,1,1,1];
-        m.divinePower = [1,0,1,1,0,0,1,1];
-        applyQuickPreset(T().presetMaxName, m);
+        const page = getActivePage();
+        const dict = T();
+        confirmIfDataExists(hasMatrixData(page), dict.confirmOverwriteTitle, dict.confirmPresetMsg(dict.presetMaxName), () => {
+          const m = createEmptyMatrix();
+          m.maxPhys     = [2,2,2,2,1,1,1,1];
+          m.jing        = [1,1,1,1,1,1,2,2];
+          m.shi         = [1,1,1,1,1,1,1,1];
+          m.divinePower = [1,0,1,1,0,0,1,1];
+          applyQuickPreset(dict.presetMaxName, m);
+        });
       });
 
       document.getElementById('btnPresetMinPhys').addEventListener('click', () => {
-        const m = createEmptyMatrix();
-        m.minPhys     = [2,2,2,2,1,1,1,1];
-        m.min         = [1,1,1,1,1,1,1,1];
-        m.maxMainElem = [1,1,1,1,1,1,1,1];
-        m.divinePower = [1,0,1,1,0,0,1,1];
-        applyQuickPreset(T().presetMinName, m);
+        const page = getActivePage();
+        const dict = T();
+        confirmIfDataExists(hasMatrixData(page), dict.confirmOverwriteTitle, dict.confirmPresetMsg(dict.presetMinName), () => {
+          const m = createEmptyMatrix();
+          m.minPhys     = [2,2,2,2,1,1,1,1];
+          m.min         = [1,1,1,1,1,1,1,1];
+          m.maxMainElem = [1,1,1,1,1,1,1,1];
+          m.divinePower = [1,0,1,1,0,0,1,1];
+          applyQuickPreset(dict.presetMinName, m);
+        });
       });
 
       function applyTargetPreset(name, targetMap) {
@@ -2123,56 +2515,77 @@
       }
 
       document.getElementById('btnTargetPresetMax').addEventListener('click', () => {
-        applyTargetPreset(T().btnTargetPresetMax, { maxPhys: 12, jing: 10, shi: 8, divinePower: 5 });
+        const page = getActivePage();
+        const dict = T();
+        confirmIfDataExists(hasTargetData(page), dict.confirmOverwriteTitle, dict.confirmTargetPresetMsg(dict.btnTargetPresetMax), () => {
+          applyTargetPreset(dict.btnTargetPresetMax, { maxPhys: 12, jing: 10, shi: 8, divinePower: 5 });
+        });
       });
 
       document.getElementById('btnTargetPresetMin').addEventListener('click', () => {
-        applyTargetPreset(T().btnTargetPresetMin, { minPhys: 12, min: 8, maxMainElem: 8, divinePower: 5 });
+        const page = getActivePage();
+        const dict = T();
+        confirmIfDataExists(hasTargetData(page), dict.confirmOverwriteTitle, dict.confirmTargetPresetMsg(dict.btnTargetPresetMin), () => {
+          applyTargetPreset(dict.btnTargetPresetMin, { minPhys: 12, min: 8, maxMainElem: 8, divinePower: 5 });
+        });
       });
 
       function applyBothPreset(name, targetMatrix, targetMap) {
         const page = getActivePage();
-        let skippedLocked = 0;
         for (let col = 0; col < SLOTS.length; col++) {
-          if (page.locked[col]) { skippedLocked++; continue; }
+          page.locked[col] = false;
           AFFIX_ROWS.forEach(r => {
             page.matrix[r.id][col] = (targetMatrix[r.id] && targetMatrix[r.id][col]) || 0;
           });
+          if (Array.isArray(page.reroll) && page.reroll[col] && !(page.matrix[page.reroll[col]][col] > 0)) {
+            page.reroll[col] = null;
+          }
         }
         page.targets = normalizeTargets(targetMap);
         saveState();
         renderAll();
-        showToast(T().toastBothApplied(name, skippedLocked), 'ok');
+        showToast(T().toastBothApplied(name, 0), 'ok');
       }
 
       document.getElementById('btnBothMax').addEventListener('click', () => {
-        const m = createEmptyMatrix();
-        m.maxPhys     = [2,2,2,2,1,1,1,1];
-        m.jing        = [1,1,1,1,1,1,2,2];
-        m.shi         = [1,1,1,1,1,1,1,1];
-        m.divinePower = [1,0,1,1,0,0,1,1];
-        applyBothPreset(T().presetMaxName, m, { maxPhys: 12, jing: 10, shi: 8, divinePower: 5 });
+        const page = getActivePage();
+        const dict = T();
+        confirmIfDataExists(hasMatrixData(page) || hasTargetData(page), dict.confirmOverwriteTitle, dict.confirmBothPresetMsg(dict.presetMaxName), () => {
+          const m = createEmptyMatrix();
+          m.maxPhys     = [2,2,2,2,1,1,1,1];
+          m.jing        = [1,1,1,1,1,1,2,2];
+          m.shi         = [1,1,1,1,1,1,1,1];
+          m.divinePower = [1,0,1,1,0,0,1,1];
+          applyBothPreset(dict.presetMaxName, m, { maxPhys: 12, jing: 10, shi: 8, divinePower: 5 });
+        });
       });
 
       document.getElementById('btnBothMin').addEventListener('click', () => {
-        const m = createEmptyMatrix();
-        m.minPhys     = [2,2,2,2,1,1,1,1];
-        m.min         = [1,1,1,1,1,1,1,1];
-        m.maxMainElem = [1,1,1,1,1,1,1,1];
-        m.divinePower = [1,0,1,1,0,0,1,1];
-        applyBothPreset(T().presetMinName, m, { minPhys: 12, min: 8, maxMainElem: 8, divinePower: 5 });
+        const page = getActivePage();
+        const dict = T();
+        confirmIfDataExists(hasMatrixData(page) || hasTargetData(page), dict.confirmOverwriteTitle, dict.confirmBothPresetMsg(dict.presetMinName), () => {
+          const m = createEmptyMatrix();
+          m.minPhys     = [2,2,2,2,1,1,1,1];
+          m.min         = [1,1,1,1,1,1,1,1];
+          m.maxMainElem = [1,1,1,1,1,1,1,1];
+          m.divinePower = [1,0,1,1,0,0,1,1];
+          applyBothPreset(dict.presetMinName, m, { minPhys: 12, min: 8, maxMainElem: 8, divinePower: 5 });
+        });
       });
 
       document.getElementById('btnTargetSync').addEventListener('click', () => {
         const page = getActivePage();
-        const synced = createEmptyTargets();
-        AFFIX_ROWS.forEach(r => {
-          synced[r.id] = (page.matrix[r.id] || []).reduce((a, c) => a + (c || 0), 0);
+        const dict = T();
+        confirmIfDataExists(hasTargetData(page), dict.confirmOverwriteTitle, dict.confirmSyncMsg, () => {
+          const synced = createEmptyTargets();
+          AFFIX_ROWS.forEach(r => {
+            synced[r.id] = (page.matrix[r.id] || []).reduce((a, c) => a + (c || 0), 0);
+          });
+          page.targets = normalizeTargets(synced);
+          saveState();
+          renderAll();
+          showToast(dict.toastTargetSynced, 'ok');
         });
-        page.targets = normalizeTargets(synced);
-        saveState();
-        renderAll();
-        showToast(T().toastTargetSynced, 'ok');
       });
 
       // Clear single row from left panel
@@ -2198,39 +2611,46 @@
       // Reset active page
       document.getElementById('btnReset').addEventListener('click', () => {
         const page = getActivePage();
-        let skipped = 0;
-        for (let col = 0; col < SLOTS.length; col++) {
-          if (page.locked[col]) { skipped++; continue; }
-          AFFIX_ROWS.forEach(r => { page.matrix[r.id][col] = 0; });
-          if (Array.isArray(page.reroll)) page.reroll[col] = null;
-        }
-        saveState();
-        renderAll();
-        if (skipped > 0) showToast(T().toastResetKeepLocked(skipped), 'warn');
-        else showToast(T().toastResetAll);
+        const dict = T();
+        confirmIfDataExists(hasMatrixData(page), dict.confirmResetTitle, dict.confirmResetMatrixMsg, () => {
+          for (let col = 0; col < SLOTS.length; col++) {
+            page.locked[col] = false;
+            AFFIX_ROWS.forEach(r => { page.matrix[r.id][col] = 0; });
+            if (Array.isArray(page.reroll)) page.reroll[col] = null;
+          }
+          saveState();
+          renderAll();
+          showToast(dict.toastResetAll);
+        }, true);
       });
 
       document.getElementById('btnResetTargets').addEventListener('click', () => {
         const page = getActivePage();
-        page.targets = createEmptyTargets();
-        saveState();
-        renderAll();
-        showToast(T().toastResetTargets);
+        const dict = T();
+        confirmIfDataExists(hasTargetData(page), dict.confirmResetTitle, dict.confirmResetTargetsMsg, () => {
+          page.targets = createEmptyTargets();
+          page.targetMatrix = createEmptyMatrix();
+          saveState();
+          renderAll();
+          showToast(dict.toastResetTargets);
+        }, true);
       });
 
       document.getElementById('btnResetBoth').addEventListener('click', () => {
         const page = getActivePage();
-        let skipped = 0;
-        for (let col = 0; col < SLOTS.length; col++) {
-          if (page.locked[col]) { skipped++; continue; }
-          AFFIX_ROWS.forEach(r => { page.matrix[r.id][col] = 0; });
-          if (Array.isArray(page.reroll)) page.reroll[col] = null;
-        }
-        page.targets = createEmptyTargets();
-        saveState();
-        renderAll();
-        if (skipped > 0) showToast(T().toastResetBothKeepLocked(skipped), 'warn');
-        else showToast(T().toastResetBothAll);
+        const dict = T();
+        confirmIfDataExists(hasMatrixData(page) || hasTargetData(page), dict.confirmResetTitle, dict.confirmResetBothMsg, () => {
+          for (let col = 0; col < SLOTS.length; col++) {
+            page.locked[col] = false;
+            AFFIX_ROWS.forEach(r => { page.matrix[r.id][col] = 0; });
+            if (Array.isArray(page.reroll)) page.reroll[col] = null;
+          }
+          page.targets = createEmptyTargets();
+          page.targetMatrix = createEmptyMatrix();
+          saveState();
+          renderAll();
+          showToast(dict.toastResetBothAll);
+        }, true);
       });
 
       // Copy Summary List for active page
@@ -2442,11 +2862,137 @@
         e.target.value = '';
       });
 
+      // Minimalist Spotlight Tutorial Overlay
+      const TUT_STEPS = [
+        {
+          selector: '#pageTabsBar',
+          ko: { title: '페이지 탭', desc: '기본 4페이지 + 「+」로 추가. 탭 더블클릭으로 이름 변경, 각 페이지별 독립 저장.' },
+          zh: { title: '頁面分頁', desc: '固定 4 頁，可點「+」新增；雙擊分頁改名，各頁資料獨立保存。' },
+        },
+        {
+          selector: '#equivRulesPanel',
+          ko: { title: '등가 옵션 (⇄)', desc: '화살표를 눌러 활성화. 1행은 독립, 2행 두 화살표가 모두 켜지면 3종 연동 등가 계산.' },
+          zh: { title: '等效詞條 (⇄)', desc: '點擊箭頭亮起即啟用；第一行獨立，第二行兩箭頭同亮時三者連動。' },
+        },
+        {
+          selector: '#actionPresetsWrap',
+          ko: { title: '프리셋 · 동기화 · 초기화', desc: '최대/최소외공 프리셋과 목표를 한 번에 적용. 아이콘은 동시 실행, 기존 데이터 있으면 확인창 표시.' },
+          zh: { title: '預設 · 同步 · 重置', desc: '快速套用大外/小外預設與期望；左側圖示可同時執行，已有資料會跳出確認視窗。' },
+        },
+        {
+          selector: '#matrixModeSwitch',
+          ko: { title: '현재 / 목표 / 오버레이', desc: '목표는 밝은 초록 테두리로 부위별 목표 지정. 오버레이는 현재와 목표를 겹쳐 달성(✓) 여부 표시.' },
+          zh: { title: '當前 / 目標 / 疊加', desc: '目標以亮綠外框指定部位目標；疊加將兩層重疊，達成時金底綠框並顯示 ✓。' },
+        },
+        {
+          selector: '#matrixOuterWrap',
+          ko: { title: '표 조작 & 졸업', desc: '좌클릭 +1 · 우클릭 -1 · 휠클릭 보라색 전율중(졸업 후에도 유일하게 변경 가능). 5/5 달성 시 졸업 잠금.' },
+          zh: { title: '表格操作與畢業', desc: '左鍵 +1 · 右鍵 -1 · 中鍵紫色轉律中（畢業後唯一可改）；滿 5/5 可鎖定畢業。' },
+        },
+        {
+          selector: '#summaryAside',
+          ko: { title: '통계 & 목표 진행도', desc: '위쪽은 순수 선택 수량, 아래쪽은 목표 달성 현황(총합 최대 40개, 목표 표 입력 우선).' },
+          zh: { title: '統計與期望進度', desc: '上方為純已選數量，下方為期望達成進度（上限 40 條，以目標表輸入優先）。' },
+        },
+      ];
+
+      let tutIdx = 0;
+      let tutOpen = false;
+      const tutOverlay = document.getElementById('tutorialOverlay');
+      const tutSpotlight = document.getElementById('tutSpotlight');
+      const tutCard = document.getElementById('tutCard');
+
+      function positionTutorialStep() {
+        if (!tutOpen) return;
+        const step = TUT_STEPS[tutIdx];
+        const target = document.querySelector(step.selector);
+        if (!target) return;
+        target.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+        const rect = target.getBoundingClientRect();
+        const pad = 6;
+        const sTop = Math.max(4, rect.top - pad);
+        const sLeft = Math.max(4, rect.left - pad);
+        const sWidth = Math.min(window.innerWidth - 8, rect.width + pad * 2);
+        const sHeight = Math.min(window.innerHeight - 8, rect.height + pad * 2);
+
+        tutSpotlight.style.top = `${sTop}px`;
+        tutSpotlight.style.left = `${sLeft}px`;
+        tutSpotlight.style.width = `${sWidth}px`;
+        tutSpotlight.style.height = `${sHeight}px`;
+
+        const dict = T();
+        const copy = state.lang === 'zh' ? step.zh : step.ko;
+        document.getElementById('tutStepTitle').textContent = copy.title;
+        document.getElementById('tutStepDesc').textContent = copy.desc;
+        document.getElementById('tutStepCounter').textContent = `${tutIdx + 1} / ${TUT_STEPS.length}`;
+        const prevBtn = document.getElementById('tutPrevBtn');
+        const nextBtn = document.getElementById('tutNextBtn');
+        prevBtn.textContent = dict.tutPrev;
+        prevBtn.disabled = tutIdx === 0;
+        prevBtn.style.opacity = tutIdx === 0 ? '0.4' : '1';
+        nextBtn.textContent = tutIdx === TUT_STEPS.length - 1 ? dict.tutDone : dict.tutNext;
+
+        const cardW = 290;
+        const cardH = 132;
+        let cTop = sTop + sHeight + 12;
+        let cLeft = sLeft;
+        if (cTop + cardH > window.innerHeight - 12) {
+          cTop = sTop - cardH - 12;
+        }
+        if (cTop < 12) {
+          cTop = Math.max(12, Math.min(window.innerHeight - cardH - 12, sTop + 16));
+          if (sLeft + sWidth + cardW + 12 <= window.innerWidth) cLeft = sLeft + sWidth + 12;
+          else if (sLeft - cardW - 12 >= 12) cLeft = sLeft - cardW - 12;
+          else cLeft = Math.max(12, (window.innerWidth - cardW) / 2);
+        }
+        cLeft = Math.max(12, Math.min(window.innerWidth - cardW - 12, cLeft));
+        tutCard.style.top = `${cTop}px`;
+        tutCard.style.left = `${cLeft}px`;
+      }
+
+      function openTutorial() {
+        tutIdx = 0;
+        tutOpen = true;
+        tutOverlay.classList.remove('hidden');
+        requestAnimationFrame(positionTutorialStep);
+      }
+
+      function closeTutorial() {
+        tutOpen = false;
+        tutOverlay.classList.add('hidden');
+      }
+
+      document.getElementById('btnTutorial').addEventListener('click', openTutorial);
+      document.getElementById('tutCloseBtn').addEventListener('click', closeTutorial);
+      document.getElementById('tutPrevBtn').addEventListener('click', () => {
+        if (tutIdx > 0) { tutIdx--; positionTutorialStep(); }
+      });
+      document.getElementById('tutNextBtn').addEventListener('click', () => {
+        if (tutIdx < TUT_STEPS.length - 1) { tutIdx++; positionTutorialStep(); }
+        else closeTutorial();
+      });
+      tutOverlay.addEventListener('click', (e) => {
+        if (e.target === tutOverlay) closeTutorial();
+      });
+      window.addEventListener('resize', positionTutorialStep);
+
       document.addEventListener('keydown', (e) => {
+        if (tutOpen) {
+          if (e.key === 'Escape') closeTutorial();
+          else if (e.key === 'ArrowRight' || e.key === 'Enter') {
+            if (tutIdx < TUT_STEPS.length - 1) { tutIdx++; positionTutorialStep(); }
+            else closeTutorial();
+          } else if (e.key === 'ArrowLeft' && tutIdx > 0) {
+            tutIdx--;
+            positionTutorialStep();
+          }
+          return;
+        }
         if (e.key === 'Escape') {
           closePresetModal();
           closeRenameModal();
           closeDeletePageModal();
+          closeActionConfirmModal();
         }
       });
 
