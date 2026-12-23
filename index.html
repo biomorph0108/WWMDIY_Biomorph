@@ -378,12 +378,17 @@
     }
     /* Outer vertical borders: full width on header & elevated tier, stepped inward 10px on recessed tier */
     #matrixTable thead tr > :first-child,
+    #matrixTable tfoot tr > :first-child,
     .matrix-row-elevated > td:first-child {
       border-left: 1px solid #283040;
     }
     #matrixTable thead tr > :last-child,
+    #matrixTable tfoot tr > :last-child,
     .matrix-row-elevated > td:last-child {
       border-right: 1px solid #283040;
+    }
+    #matrixTable tfoot tr > td {
+      border-bottom: 1px solid #283040;
     }
     .matrix-row-elevated-edge > td {
       border-bottom: 1px solid rgba(186, 206, 240, 0.28) !important;
@@ -767,6 +772,9 @@
                 <tr id="matrixHeaderRow" class="border-b border-line bg-[#141923]"></tr>
               </thead>
               <tbody id="matrixBody" class="divide-y divide-lineSoft/70"></tbody>
+              <tfoot>
+                <tr id="matrixGearSwapRow" class="border-t border-line bg-[#111620]"></tr>
+              </tfoot>
             </table>
           </div>
         </div>
@@ -941,6 +949,9 @@
           modeOverlayTargetHint: '오버레이 ON · 목표 옵션 편집 (일치 시 초록+금색)',
           toastRerollExists: '이 부위에 이미 전율 중인 옵션이 있습니다. 휠 클릭으로 먼저 취소해 주세요.',
           toastRerollNeedSelected: '먼저 해당 옵션을 선택한 뒤 전율 중으로 표시해 주세요.',
+          resetColTitle: '이 부위 초기화',
+          gearSwapLabel: '장비 교체 (1·2·3)',
+          toastColReset: (name) => `${name} 부위가 초기화되었습니다.`,
           lockColHeader: '잠금 상태',
           affixColHeader: '옵션',
           targetColLabel: '목표',
@@ -1070,6 +1081,9 @@
           modeOverlayTargetHint: '疊加開啟 · 編輯目標詞條（達成時金底綠框）',
           toastRerollExists: '該部位已有轉律中詞條，請先按滾輪取消後再選另一個。',
           toastRerollNeedSelected: '請先選擇該詞條後，再標記為轉律中。',
+          resetColTitle: '重置此部位',
+          gearSwapLabel: '換裝備 (1·2·3)',
+          toastColReset: (name) => `已重置「${name}」。`,
           lockColHeader: '鎖定狀態',
           affixColHeader: '詞條',
           targetColLabel: '期望',
@@ -1270,6 +1284,8 @@
           matrix: createEmptyMatrix(),
           locked: createEmptyLocks(),
           reroll: createEmptyReroll(),
+          gearSlotSets: createEmptyGearSlotSets(),
+          gearSlotActive: createEmptyGearSlotActive(),
           targetMatrix: createEmptyMatrix(),
           activeLayer: 'base',
           overlayOn: false,
@@ -1319,6 +1335,58 @@
         return res;
       }
 
+      function createEmptySlotSnapshot() {
+        const matrixCol = {};
+        AFFIX_ROWS.forEach(r => { matrixCol[r.id] = 0; });
+        return { matrixCol, locked: false, reroll: null };
+      }
+
+      function createEmptyGearSlotSets() {
+        return Array.from({ length: SLOTS.length }, () => [
+          createEmptySlotSnapshot(),
+          createEmptySlotSnapshot(),
+          createEmptySlotSnapshot(),
+        ]);
+      }
+
+      function createEmptyGearSlotActive() {
+        return Array(SLOTS.length).fill(0);
+      }
+
+      function normalizeGearSlotSets(input) {
+        const res = createEmptyGearSlotSets();
+        if (!Array.isArray(input)) return res;
+        const validIds = new Set(AFFIX_ROWS.map(r => r.id));
+        for (let col = 0; col < SLOTS.length; col++) {
+          if (!Array.isArray(input[col])) continue;
+          for (let s = 0; s < 3; s++) {
+            const snap = input[col][s];
+            if (!snap || typeof snap !== 'object') continue;
+            const mc = {};
+            AFFIX_ROWS.forEach(r => {
+              const v = snap.matrixCol && Number(snap.matrixCol[r.id]);
+              mc[r.id] = Number.isFinite(v) ? Math.max(0, Math.min(r.caps[col], Math.floor(v))) : 0;
+            });
+            res[col][s] = {
+              matrixCol: mc,
+              locked: Boolean(snap.locked),
+              reroll: (typeof snap.reroll === 'string' && validIds.has(snap.reroll)) ? snap.reroll : null,
+            };
+          }
+        }
+        return res;
+      }
+
+      function normalizeGearSlotActive(input) {
+        const res = createEmptyGearSlotActive();
+        if (!Array.isArray(input)) return res;
+        for (let col = 0; col < SLOTS.length; col++) {
+          const idx = Number(input[col]);
+          res[col] = (idx === 0 || idx === 1 || idx === 2) ? idx : 0;
+        }
+        return res;
+      }
+
       function normalizeLocks(input, matrix) {
         const locks = createEmptyLocks();
         if (!Array.isArray(input)) return locks;
@@ -1360,6 +1428,8 @@
                     matrix,
                     locked: normalizeLocks(p.locked, matrix),
                     reroll: normalizeReroll(p.reroll),
+                    gearSlotSets: normalizeGearSlotSets(p.gearSlotSets),
+                    gearSlotActive: normalizeGearSlotActive(p.gearSlotActive),
                     targetMatrix: normalizeMatrix(p.targetMatrix),
                     activeLayer: (p.activeLayer === 'target' || p.viewMode === 'target') ? 'target' : 'base',
                     overlayOn: (typeof p.overlayOn === 'boolean') ? p.overlayOn : (p.viewMode === 'overlay'),
@@ -1835,13 +1905,21 @@
             }
             return `
               <th class="px-1 py-2 text-center ${isLocked ? 'col-locked-header' : ''}">
-                <button
-                  type="button"
-                  data-graduate="${idx}"
-                  ${(!isLocked && !canGrad) ? 'disabled' : ''}
-                  title="${isLocked ? dict.gradTitleUnlock : (canGrad ? dict.gradTitleLock : dict.gradTitleNeed5)}"
-                  class="w-full rounded border px-1 py-1 text-[10px] font-semibold whitespace-nowrap transition ${btnClass}"
-                >${btnLabel}</button>
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button"
+                    data-graduate="${idx}"
+                    ${(!isLocked && !canGrad) ? 'disabled' : ''}
+                    title="${isLocked ? dict.gradTitleUnlock : (canGrad ? dict.gradTitleLock : dict.gradTitleNeed5)}"
+                    class="min-w-0 flex-1 rounded border px-1 py-1 text-[10px] font-semibold whitespace-nowrap transition ${btnClass}"
+                  >${btnLabel}</button>
+                  <button
+                    type="button"
+                    data-reset-col="${idx}"
+                    title="${dict.resetColTitle}"
+                    class="flex h-[22px] w-[20px] shrink-0 items-center justify-center rounded border border-line bg-card text-muted transition hover:border-rose-400/60 hover:bg-rose-500/15 hover:text-rose-300"
+                  ><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+                </div>
               </th>
             `;
           })
@@ -2087,6 +2165,30 @@
         document.getElementById('matrixBody').innerHTML = bodyHtml;
         window.__lastRecessPageId = page.id;
         window.__lastRecessedSet = recessedSet;
+
+        // Render bottom 1 / 2 / 3 gear swap row per slot column
+        if (!Array.isArray(page.gearSlotSets)) page.gearSlotSets = createEmptyGearSlotSets();
+        if (!Array.isArray(page.gearSlotActive)) page.gearSlotActive = createEmptyGearSlotActive();
+        const swapHtml = [
+          `<td class="sticky-col px-3 py-2 text-[11px] font-medium text-muted whitespace-nowrap">${dict.gearSwapLabel}</td>`,
+          ...SLOTS.map((slot, colIdx) => {
+            const activeIdx = page.gearSlotActive[colIdx] || 0;
+            const sets = page.gearSlotSets[colIdx] || [];
+            const btns = [0, 1, 2].map(sIdx => {
+              const isAct = sIdx === activeIdx;
+              const hasData = !isAct && sets[sIdx] && sets[sIdx].matrixCol
+                && Object.values(sets[sIdx].matrixCol).some(v => (v || 0) > 0);
+              const cls = isAct
+                ? 'border-gold/80 bg-gold/25 text-gold font-bold shadow-[0_0_6px_rgba(224,184,97,0.28)]'
+                : (hasData
+                    ? 'border-slate-500/70 bg-card text-slate-200 hover:border-gold/50 hover:text-gold'
+                    : 'border-lineSoft bg-[#0d1118] text-faint hover:border-slate-500 hover:text-slate-300');
+              return `<button type="button" data-swap-col="${colIdx}" data-swap-set="${sIdx}" class="flex h-6 flex-1 items-center justify-center rounded border font-mono text-[10px] transition ${cls}">${sIdx + 1}</button>`;
+            }).join('');
+            return `<td class="px-1 py-1.5"><div class="flex items-center gap-0.5">${btns}</div></td>`;
+          })
+        ].join('');
+        document.getElementById('matrixGearSwapRow').innerHTML = swapHtml;
       }
 
       // Page Tabs Clicks (switch / delete extra page)
@@ -2217,8 +2319,61 @@
         renderAll();
       });
 
-      // Graduate Row Clicks
+      // Gear Swap Row (1 / 2 / 3 independent presets per column)
+      document.getElementById('matrixGearSwapRow').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-swap-col]');
+        if (!btn) return;
+        const page = getActivePage();
+        if (!Array.isArray(page.gearSlotSets)) page.gearSlotSets = createEmptyGearSlotSets();
+        if (!Array.isArray(page.gearSlotActive)) page.gearSlotActive = createEmptyGearSlotActive();
+        const col = Number(btn.getAttribute('data-swap-col'));
+        const nextIdx = Number(btn.getAttribute('data-swap-set'));
+        const curIdx = page.gearSlotActive[col] || 0;
+        if (nextIdx === curIdx) return;
+
+        // Save current live column into active snapshot slot
+        const savedCol = {};
+        AFFIX_ROWS.forEach(r => { savedCol[r.id] = (page.matrix[r.id] && page.matrix[r.id][col]) || 0; });
+        page.gearSlotSets[col][curIdx] = {
+          matrixCol: savedCol,
+          locked: Boolean(page.locked[col]),
+          reroll: Array.isArray(page.reroll) ? (page.reroll[col] || null) : null,
+        };
+
+        // Load target snapshot slot into live column
+        const nextSnap = page.gearSlotSets[col][nextIdx] || createEmptySlotSnapshot();
+        AFFIX_ROWS.forEach(r => {
+          page.matrix[r.id][col] = (nextSnap.matrixCol && Number(nextSnap.matrixCol[r.id])) || 0;
+        });
+        page.locked[col] = Boolean(nextSnap.locked);
+        if (!Array.isArray(page.reroll)) page.reroll = createEmptyReroll();
+        page.reroll[col] = nextSnap.reroll || null;
+        page.gearSlotActive[col] = nextIdx;
+
+        saveState();
+        renderAll();
+      });
+
+      // Graduate Row Clicks + Column Reset button
       document.getElementById('matrixGraduateRow').addEventListener('click', (e) => {
+        const resetBtn = e.target.closest('button[data-reset-col]');
+        if (resetBtn) {
+          const page = getActivePage();
+          const dict = T();
+          const col = Number(resetBtn.getAttribute('data-reset-col'));
+          if (page.activeLayer === 'target') {
+            if (!page.targetMatrix) page.targetMatrix = createEmptyMatrix();
+            AFFIX_ROWS.forEach(r => { page.targetMatrix[r.id][col] = 0; });
+          } else {
+            page.locked[col] = false;
+            AFFIX_ROWS.forEach(r => { page.matrix[r.id][col] = 0; });
+            if (Array.isArray(page.reroll)) page.reroll[col] = null;
+          }
+          saveState();
+          renderAll();
+          showToast(dict.toastColReset(slotName(SLOTS[col])), 'ok');
+          return;
+        }
         const btn = e.target.closest('button[data-graduate]');
         if (!btn) return;
         const page = getActivePage();
@@ -2662,9 +2817,12 @@
         });
       });
 
-      function applyTargetPreset(name, targetMap) {
+      function applyTargetPreset(name, targetMap, targetMatrix = null) {
         const page = getActivePage();
         page.targets = normalizeTargets(targetMap);
+        if (targetMatrix) {
+          page.targetMatrix = normalizeMatrix(targetMatrix);
+        }
         saveState();
         renderAll();
         showToast(T().toastTargetPresetApplied(name), 'ok');
@@ -2674,7 +2832,12 @@
         const page = getActivePage();
         const dict = T();
         confirmIfDataExists(hasTargetData(page), dict.confirmOverwriteTitle, dict.confirmTargetPresetMsg(dict.btnTargetPresetMax), () => {
-          applyTargetPreset(dict.btnTargetPresetMax, { maxPhys: 12, jing: 10, shi: 8, divinePower: 5 });
+          const m = createEmptyMatrix();
+          m.maxPhys     = [2,2,2,2,1,1,1,1];
+          m.jing        = [1,1,1,1,1,1,2,2];
+          m.shi         = [1,1,1,1,1,1,1,1];
+          m.divinePower = [1,0,1,1,0,0,1,1];
+          applyTargetPreset(dict.btnTargetPresetMax, { maxPhys: 12, jing: 10, shi: 8, divinePower: 5 }, m);
         });
       });
 
@@ -2682,7 +2845,12 @@
         const page = getActivePage();
         const dict = T();
         confirmIfDataExists(hasTargetData(page), dict.confirmOverwriteTitle, dict.confirmTargetPresetMsg(dict.btnTargetPresetMin), () => {
-          applyTargetPreset(dict.btnTargetPresetMin, { minPhys: 12, min: 8, maxMainElem: 8, divinePower: 5 });
+          const m = createEmptyMatrix();
+          m.minPhys     = [2,2,2,2,1,1,1,1];
+          m.min         = [1,1,1,1,1,1,1,1];
+          m.maxMainElem = [1,1,1,1,1,1,1,1];
+          m.divinePower = [1,0,1,1,0,0,1,1];
+          applyTargetPreset(dict.btnTargetPresetMin, { minPhys: 12, min: 8, maxMainElem: 8, divinePower: 5 }, m);
         });
       });
 
@@ -2698,6 +2866,7 @@
           }
         }
         page.targets = normalizeTargets(targetMap);
+        page.targetMatrix = normalizeMatrix(targetMatrix);
         saveState();
         renderAll();
         showToast(T().toastBothApplied(name, 0), 'ok');
@@ -2738,6 +2907,7 @@
             synced[r.id] = (page.matrix[r.id] || []).reduce((a, c) => a + (c || 0), 0);
           });
           page.targets = normalizeTargets(synced);
+          page.targetMatrix = normalizeMatrix(page.matrix);
           saveState();
           renderAll();
           showToast(dict.toastTargetSynced, 'ok');
