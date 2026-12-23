@@ -979,7 +979,6 @@
           equivRule2: '최대 자속 ⇄ 최소 타속',
           equivRule3: '최대 자속 ⇄ 최소 자속',
           equivTriHint: '1번은 독립 적용 · 2·3번 동시 활성화 시 3종 등가',
-          tabDblClickTitle: '더블클릭해 이름 변경',
           unitCount: '개',
           gradBtn: '졸업',
           gradDoneBtn: '🔒 졸업됨',
@@ -1111,7 +1110,6 @@
           equivRule2: '大本屬 ⇄ 小外屬',
           equivRule3: '大本屬 ⇄ 小本屬',
           equivTriHint: '第 1 組獨立不連動；2、3 同時啟用時三者等效',
-          tabDblClickTitle: '雙擊修改名稱',
           unitCount: '條',
           gradBtn: '畢業',
           gradDoneBtn: '🔒 已畢業',
@@ -1691,7 +1689,6 @@
               <button
                 type="button"
                 data-switch-page="${p.id}"
-                title="${dict.tabDblClickTitle}"
                 class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium whitespace-nowrap"
               >
                 <span>${escapeHtml(displayName)}</span>
@@ -2415,7 +2412,6 @@
         // Always auto-fill targetMatrix row when hitting max (with divinePower 5/6 special columns) or clearing to 0
         if (!page.targetMatrix) page.targetMatrix = createEmptyMatrix();
         const maxEffTarget = row.caps.reduce((a, cap, col) => a + getEffectiveCapFor(page.targetMatrix, row, col), 0);
-        const maxAllowed = Math.min(maxEffTarget, maxByTotal);
         if (clamped === 0) {
           for (let col = 0; col < SLOTS.length; col++) page.targetMatrix[affixId][col] = 0;
         } else if (affixId === 'divinePower' && (clamped === 5 || clamped === 6)) {
@@ -2426,7 +2422,7 @@
             const rem = Math.max(0, 5 - getSlotUsedFor(page.targetMatrix, col));
             page.targetMatrix[affixId][col] = Math.min(effCap, rem);
           });
-        } else if (clamped >= maxAllowed && clamped > 0) {
+        } else if (clamped >= maxEffTarget && clamped > 0) {
           for (let col = 0; col < SLOTS.length; col++) {
             const effCap = getEffectiveCapFor(page.targetMatrix, row, col);
             const curCell = page.targetMatrix[affixId][col] || 0;
@@ -3192,8 +3188,8 @@
       const TUT_STEPS = [
         {
           selector: '#pageTabsBar',
-          ko: { title: '페이지 탭', desc: '기본 4페이지 + 「+」로 추가. 탭 더블클릭으로 이름 변경, 각 페이지별 독립 저장.' },
-          zh: { title: '頁面分頁', desc: '固定 4 頁，可點「+」新增；雙擊分頁改名，各頁資料獨立保存。' },
+          ko: { title: '페이지 탭', desc: '기본 4페이지 + 「+」로 추가. 각 페이지별 독립 저장.' },
+          zh: { title: '頁面分頁', desc: '固定 4 頁，可點「+」新增；各頁資料獨立保存。' },
         },
         {
           selector: '#equivRulesPanel',
